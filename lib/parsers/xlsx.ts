@@ -201,9 +201,9 @@ function parseFixture(ctx: ParserContext, fixture: Record<string, unknown>): Ext
     const uom = String(row["UoM"] ?? "");
     const cellRef = `B${rowIdx + 2}`;
 
-    // Mark if from hidden row in assumptions
+    // Mark if from hidden row in assumptions (rowIdx is 0-based index into rows array)
     const assumptions: Record<string, string> = {};
-    if (hiddenRows.has(rowIdx + 1)) {
+    if (hiddenRows.has(rowIdx)) {
       assumptions["hidden_row"] = "true";
     }
 

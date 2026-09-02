@@ -246,13 +246,16 @@ describe("Prose parser — Epsilon GmbH (email body)", () => {
   let result: ExtractedQuote;
 
   beforeAll(async () => {
-    const msg = inbox.messages.find(m => m.id === "msg_v5_01")!;
+    // Use fixtureContent (pre-parsed PROSE_FIXTURE) so this suite runs without
+    // an API key. The LLM path is exercised in real ingestion runs.
+    const msg = inbox.messages.find(m => m.id === "msg_v5_01")! as typeof inbox.messages[0] & { fixtureContent?: string };
+    const content = msg.fixtureContent ?? msg.body;
     result = await proseParser.parse({
       artifactId: "test-epsilon",
       filename: "email_body.txt",
       mimeType: "text/plain",
       storagePath: "",
-      content: msg.body,
+      content,
     });
   });
 

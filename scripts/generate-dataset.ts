@@ -241,6 +241,8 @@ messages.push({
   to: "buyer@aerchain.com",
   subject: `Epsilon GmbH – Quotation Response – thrd_epsilon_001`,
   body: buildEpsilonProseBody(),
+  // fixtureContent: pre-parsed PROSE_FIXTURE so evals run without an API key
+  fixtureContent: buildEpsilonProseFixture(),
   receivedAt: daysAfter(7),
   threadToken: "thrd_epsilon_001",
   attachments: [],
@@ -372,6 +374,27 @@ function buildGammaDocxContent(): string {
   });
 }
 
+function buildEpsilonProseFixture(): string {
+  const quotedLines = RFX_LINES.filter((_, i) => PRICES.v5[i] !== null);
+  const lines = quotedLines.map(l => ({
+    line_no: String(l.lineNo),
+    description: l.description,
+    unit_price: PRICES.v5[l.lineNo - 1],
+    uom: l.uom,
+    currency: "EUR",
+    state: "QUOTED",
+    snippet: `Line ${l.lineNo}: ${l.description} — EUR ${PRICES.v5[l.lineNo - 1]!.toFixed(2)} per ${l.uom}`,
+  }));
+  return JSON.stringify({
+    type: "PROSE_FIXTURE",
+    currency: "EUR",
+    incoterm: "CIF",
+    validity_days: 60,
+    lead_time_days: 18,
+    lines,
+  });
+}
+
 function buildEpsilonProseBody(): string {
   const quotedLines = RFX_LINES.filter((_, i) => PRICES.v5[i] !== null);
   const lineItems = quotedLines.map(l => {
@@ -423,16 +446,18 @@ function computeLandedCost(
   // Apply line discount
   inr = inr * (1 - discountRate);
 
-  // Overseas: add customs duty (BCD 10% + SWS 10% on BCD = 11% effective on CIF)
+  // Overseas: BCD 10% + SWS (10% of BCD) + clearing 1% — all non-creditable
+  // Mirrors the normalisation engine's computeTaxSplit() exactly
   let dutyAndFreight = 0;
   if (country !== "IN") {
-    // CIF already included for epsilon; for delta it's FOB so add freight
     const cifValue = incoterm === "FOB" ? inr + freightShare : inr;
     const bcd = cifValue * 0.10;
     const sws = bcd * 0.10;
-    dutyAndFreight = bcd + sws;
+    const clearing = cifValue * 0.01;
+    dutyAndFreight = bcd + sws + clearing;
     if (incoterm === "FOB") dutyAndFreight += freightShare;
   } else {
+    // Domestic: freight is non-creditable; GST is creditable → excluded
     dutyAndFreight = freightShare;
   }
 

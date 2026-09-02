@@ -817,7 +817,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 55.515793714285714,
+      "landed_inr": 56.015935999999996,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -828,7 +828,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 47.04183171428571,
+      "landed_inr": 47.465632,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -872,7 +872,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 112.41239571428571,
+      "landed_inr": 113.42511999999999,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -883,7 +883,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 18.23036091428571,
+      "landed_inr": 18.3945984,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -916,7 +916,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 31.304473714285713,
+      "landed_inr": 31.586496,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -949,7 +949,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 221.3633357142857,
+      "landed_inr": 223.3576,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -960,7 +960,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 152.36107371428574,
+      "landed_inr": 153.73369600000004,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -993,7 +993,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 38.56786971428571,
+      "landed_inr": 38.915328,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -1004,7 +1004,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 10.422210214285714,
+      "landed_inr": 10.516103999999999,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -1037,7 +1037,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 80.93767971428574,
+      "landed_inr": 81.66684800000002,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -1048,7 +1048,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 47.04183171428571,
+      "landed_inr": 47.465632,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -1081,7 +1081,7 @@
       "rawCurrency": "CNY",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 40.98900171428572,
+      "landed_inr": 41.358272,
       "fxRate": 11.48,
       "fxRateCurrency": "CNY"
     },
@@ -1169,7 +1169,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 581.6732999999999,
+      "landed_inr": 586.9136,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1180,7 +1180,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 210.60584999999998,
+      "landed_inr": 212.5032,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1191,7 +1191,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 115.331775,
+      "landed_inr": 116.37079999999999,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1202,7 +1202,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 128.36928,
+      "landed_inr": 129.52576,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1224,7 +1224,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 18.05193,
+      "landed_inr": 18.21456,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1235,7 +1235,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 52.15002,
+      "landed_inr": 52.619839999999996,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1257,7 +1257,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 621.7887,
+      "landed_inr": 627.3904,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1301,7 +1301,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 100.2885,
+      "landed_inr": 101.192,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1345,7 +1345,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 1053.02925,
+      "landed_inr": 1062.516,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1356,7 +1356,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 7.521637499999999,
+      "landed_inr": 7.5893999999999995,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1433,7 +1433,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 115.331775,
+      "landed_inr": 116.37079999999999,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
@@ -1444,7 +1444,7 @@
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
-      "landed_inr": 58.16732999999999,
+      "landed_inr": 58.69135999999999,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
     },
