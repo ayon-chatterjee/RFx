@@ -1,0 +1,1515 @@
+{
+  "lines": [
+    {
+      "rfxLineNo": 1,
+      "vendorId": "v1",
+      "rawPrice": 43,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 208.37666666666667
+    },
+    {
+      "rfxLineNo": 2,
+      "vendorId": "v1",
+      "rawPrice": 38,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 203.52666666666664
+    },
+    {
+      "rfxLineNo": 3,
+      "vendorId": "v1",
+      "rawPrice": 520,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 671.0666666666666
+    },
+    {
+      "rfxLineNo": 4,
+      "vendorId": "v1",
+      "rawPrice": 180,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 341.26666666666665
+    },
+    {
+      "rfxLineNo": 5,
+      "vendorId": "v1",
+      "rawPrice": 95,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 258.81666666666666
+    },
+    {
+      "rfxLineNo": 6,
+      "vendorId": "v1",
+      "rawPrice": 110,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 273.3666666666667
+    },
+    {
+      "rfxLineNo": 7,
+      "vendorId": "v1",
+      "rawPrice": 8.5,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 174.91166666666666
+    },
+    {
+      "rfxLineNo": 8,
+      "vendorId": "v1",
+      "rawPrice": 14,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 180.24666666666667
+    },
+    {
+      "rfxLineNo": 9,
+      "vendorId": "v1",
+      "rawPrice": 42,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 207.40666666666667
+    },
+    {
+      "rfxLineNo": 10,
+      "vendorId": "v1",
+      "rawPrice": 22,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 188.00666666666666
+    },
+    {
+      "rfxLineNo": 11,
+      "vendorId": "v1",
+      "rawPrice": 480,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 632.2666666666667
+    },
+    {
+      "rfxLineNo": 12,
+      "vendorId": "v1",
+      "rawPrice": 0.18,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 166.84126666666666
+    },
+    {
+      "rfxLineNo": 13,
+      "vendorId": "v1",
+      "rawPrice": 210,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 370.3666666666667
+    },
+    {
+      "rfxLineNo": 14,
+      "vendorId": "v1",
+      "rawPrice": 145,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 307.31666666666666
+    },
+    {
+      "rfxLineNo": 15,
+      "vendorId": "v1",
+      "rawPrice": 85,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 249.11666666666667
+    },
+    {
+      "rfxLineNo": 16,
+      "vendorId": "v1",
+      "rawPrice": 0.12,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 166.78306666666666
+    },
+    {
+      "rfxLineNo": 17,
+      "vendorId": "v1",
+      "rawPrice": 28,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 193.82666666666665
+    },
+    {
+      "rfxLineNo": 18,
+      "vendorId": "v1",
+      "rawPrice": 0.9,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 167.53966666666665
+    },
+    {
+      "rfxLineNo": 19,
+      "vendorId": "v1",
+      "rawPrice": 850,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 991.1666666666666
+    },
+    {
+      "rfxLineNo": 20,
+      "vendorId": "v1",
+      "rawPrice": 6.2,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 172.68066666666667
+    },
+    {
+      "rfxLineNo": 21,
+      "vendorId": "v1",
+      "rawPrice": 72,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 236.50666666666666
+    },
+    {
+      "rfxLineNo": 22,
+      "vendorId": "v1",
+      "rawPrice": 38,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 203.52666666666664
+    },
+    {
+      "rfxLineNo": 23,
+      "vendorId": "v1",
+      "rawPrice": 18,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 184.12666666666667
+    },
+    {
+      "rfxLineNo": 24,
+      "vendorId": "v1",
+      "rawPrice": 0.22,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 166.88006666666666
+    },
+    {
+      "rfxLineNo": 25,
+      "vendorId": "v1",
+      "rawPrice": 32,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 197.70666666666665
+    },
+    {
+      "rfxLineNo": 26,
+      "vendorId": "v1",
+      "rawPrice": 2.8,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 169.38266666666667
+    },
+    {
+      "rfxLineNo": 27,
+      "vendorId": "v1",
+      "rawPrice": 95,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 258.81666666666666
+    },
+    {
+      "rfxLineNo": 28,
+      "vendorId": "v1",
+      "rawPrice": 48,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 213.22666666666666
+    },
+    {
+      "rfxLineNo": 29,
+      "vendorId": "v1",
+      "rawPrice": 2.1,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 168.70366666666666
+    },
+    {
+      "rfxLineNo": 30,
+      "vendorId": "v1",
+      "rawPrice": 0.08,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 166.74426666666665
+    },
+    {
+      "rfxLineNo": 1,
+      "vendorId": "v2",
+      "rawPrice": 42,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 201.87428571428572
+    },
+    {
+      "rfxLineNo": 2,
+      "vendorId": "v2",
+      "rawPrice": 35,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 195.01428571428573
+    },
+    {
+      "rfxLineNo": 3,
+      "vendorId": "v2",
+      "rawPrice": 495,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 645.8142857142857
+    },
+    {
+      "rfxLineNo": 4,
+      "vendorId": "v2",
+      "rawPrice": 175,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 332.2142857142857
+    },
+    {
+      "rfxLineNo": 5,
+      "vendorId": "v2",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 6,
+      "vendorId": "v2",
+      "rawPrice": 105,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 263.6142857142857
+    },
+    {
+      "rfxLineNo": 7,
+      "vendorId": "v2",
+      "rawPrice": 8.2,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 168.75028571428572
+    },
+    {
+      "rfxLineNo": 8,
+      "vendorId": "v2",
+      "rawPrice": 13.5,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 173.9442857142857
+    },
+    {
+      "rfxLineNo": 9,
+      "vendorId": "v2",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 10,
+      "vendorId": "v2",
+      "rawPrice": 21,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 181.2942857142857
+    },
+    {
+      "rfxLineNo": 11,
+      "vendorId": "v2",
+      "rawPrice": 460,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 620.7142857142858
+    },
+    {
+      "rfxLineNo": 12,
+      "vendorId": "v2",
+      "rawPrice": 0.17,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 160.8842857142857
+    },
+    {
+      "rfxLineNo": 13,
+      "vendorId": "v2",
+      "rawPrice": 205,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 365.7142857142857
+    },
+    {
+      "rfxLineNo": 14,
+      "vendorId": "v2",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 15,
+      "vendorId": "v2",
+      "rawPrice": 82,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 242.71428571428572
+    },
+    {
+      "rfxLineNo": 16,
+      "vendorId": "v2",
+      "rawPrice": 0.11,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 160.82428571428574
+    },
+    {
+      "rfxLineNo": 17,
+      "vendorId": "v2",
+      "rawPrice": 26,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 186.71428571428572
+    },
+    {
+      "rfxLineNo": 18,
+      "vendorId": "v2",
+      "rawPrice": 0.85,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 161.56428571428572
+    },
+    {
+      "rfxLineNo": 19,
+      "vendorId": "v2",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 20,
+      "vendorId": "v2",
+      "rawPrice": 5.8,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 166.51428571428573
+    },
+    {
+      "rfxLineNo": 21,
+      "vendorId": "v2",
+      "rawPrice": 68,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 228.71428571428572
+    },
+    {
+      "rfxLineNo": 22,
+      "vendorId": "v2",
+      "rawPrice": 36,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 196.71428571428572
+    },
+    {
+      "rfxLineNo": 23,
+      "vendorId": "v2",
+      "rawPrice": 17,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 177.71428571428572
+    },
+    {
+      "rfxLineNo": 24,
+      "vendorId": "v2",
+      "rawPrice": 0.21,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 160.92428571428573
+    },
+    {
+      "rfxLineNo": 25,
+      "vendorId": "v2",
+      "rawPrice": 30,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 190.71428571428572
+    },
+    {
+      "rfxLineNo": 26,
+      "vendorId": "v2",
+      "rawPrice": 2.6,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 163.31428571428572
+    },
+    {
+      "rfxLineNo": 27,
+      "vendorId": "v2",
+      "rawPrice": 92,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 252.71428571428572
+    },
+    {
+      "rfxLineNo": 28,
+      "vendorId": "v2",
+      "rawPrice": 45,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 205.71428571428572
+    },
+    {
+      "rfxLineNo": 29,
+      "vendorId": "v2",
+      "rawPrice": 2,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 162.71428571428572
+    },
+    {
+      "rfxLineNo": 30,
+      "vendorId": "v2",
+      "rawPrice": 0.07,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 160.78428571428572
+    },
+    {
+      "rfxLineNo": 1,
+      "vendorId": "v3",
+      "rawPrice": 47,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 47
+    },
+    {
+      "rfxLineNo": 2,
+      "vendorId": "v3",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 3,
+      "vendorId": "v3",
+      "rawPrice": 530,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 530
+    },
+    {
+      "rfxLineNo": 4,
+      "vendorId": "v3",
+      "rawPrice": 182,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 182
+    },
+    {
+      "rfxLineNo": 5,
+      "vendorId": "v3",
+      "rawPrice": 98,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 98
+    },
+    {
+      "rfxLineNo": 6,
+      "vendorId": "v3",
+      "rawPrice": 112,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 112
+    },
+    {
+      "rfxLineNo": 7,
+      "vendorId": "v3",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NO_BID",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 8,
+      "vendorId": "v3",
+      "rawPrice": 15,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 15
+    },
+    {
+      "rfxLineNo": 9,
+      "vendorId": "v3",
+      "rawPrice": 44,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 44
+    },
+    {
+      "rfxLineNo": 10,
+      "vendorId": "v3",
+      "rawPrice": 23,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 23
+    },
+    {
+      "rfxLineNo": 11,
+      "vendorId": "v3",
+      "rawPrice": 490,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 490
+    },
+    {
+      "rfxLineNo": 12,
+      "vendorId": "v3",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 13,
+      "vendorId": "v3",
+      "rawPrice": 215,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 215
+    },
+    {
+      "rfxLineNo": 14,
+      "vendorId": "v3",
+      "rawPrice": 148,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 148
+    },
+    {
+      "rfxLineNo": 15,
+      "vendorId": "v3",
+      "rawPrice": 87,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 87
+    },
+    {
+      "rfxLineNo": 16,
+      "vendorId": "v3",
+      "rawPrice": 0.13,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 0.13
+    },
+    {
+      "rfxLineNo": 17,
+      "vendorId": "v3",
+      "rawPrice": 29,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 29
+    },
+    {
+      "rfxLineNo": 18,
+      "vendorId": "v3",
+      "rawPrice": 0.92,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 0.92
+    },
+    {
+      "rfxLineNo": 19,
+      "vendorId": "v3",
+      "rawPrice": 880,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 880
+    },
+    {
+      "rfxLineNo": 20,
+      "vendorId": "v3",
+      "rawPrice": 6.4,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 6.4
+    },
+    {
+      "rfxLineNo": 21,
+      "vendorId": "v3",
+      "rawPrice": 74,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 74
+    },
+    {
+      "rfxLineNo": 22,
+      "vendorId": "v3",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NO_BID",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 23,
+      "vendorId": "v3",
+      "rawPrice": 19,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 19
+    },
+    {
+      "rfxLineNo": 24,
+      "vendorId": "v3",
+      "rawPrice": 0.23,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 0.23
+    },
+    {
+      "rfxLineNo": 25,
+      "vendorId": "v3",
+      "rawPrice": 33,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 33
+    },
+    {
+      "rfxLineNo": 26,
+      "vendorId": "v3",
+      "rawPrice": 2.9,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 2.9
+    },
+    {
+      "rfxLineNo": 27,
+      "vendorId": "v3",
+      "rawPrice": 98,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 98
+    },
+    {
+      "rfxLineNo": 28,
+      "vendorId": "v3",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 29,
+      "vendorId": "v3",
+      "rawPrice": 2.2,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "QUOTED",
+      "landed_inr": 2.2
+    },
+    {
+      "rfxLineNo": 30,
+      "vendorId": "v3",
+      "rawPrice": null,
+      "rawCurrency": "INR",
+      "incoterm": "EXW",
+      "state": "NOT_QUOTED",
+      "landed_inr": null
+    },
+    {
+      "rfxLineNo": 1,
+      "vendorId": "v4",
+      "rawPrice": 3.8,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 55.515793714285714,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 2,
+      "vendorId": "v4",
+      "rawPrice": 3.1,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 47.04183171428571,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 3,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 4,
+      "vendorId": "v4",
+      "rawPrice": 14.5,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "ILLEGIBLE",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 5,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 6,
+      "vendorId": "v4",
+      "rawPrice": 8.5,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 112.41239571428571,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 7,
+      "vendorId": "v4",
+      "rawPrice": 0.72,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 18.23036091428571,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 8,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 9,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 10,
+      "vendorId": "v4",
+      "rawPrice": 1.8,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 31.304473714285713,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 11,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 12,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 13,
+      "vendorId": "v4",
+      "rawPrice": 17.5,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 221.3633357142857,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 14,
+      "vendorId": "v4",
+      "rawPrice": 11.8,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 152.36107371428574,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 15,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 16,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 17,
+      "vendorId": "v4",
+      "rawPrice": 2.4,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 38.56786971428571,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 18,
+      "vendorId": "v4",
+      "rawPrice": 0.075,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 10.422210214285714,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 19,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 20,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 21,
+      "vendorId": "v4",
+      "rawPrice": 5.9,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 80.93767971428574,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 22,
+      "vendorId": "v4",
+      "rawPrice": 3.1,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 47.04183171428571,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 23,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 24,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 25,
+      "vendorId": "v4",
+      "rawPrice": 2.6,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "QUOTED",
+      "landed_inr": 40.98900171428572,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 26,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 27,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 28,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 29,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 30,
+      "vendorId": "v4",
+      "rawPrice": null,
+      "rawCurrency": "CNY",
+      "incoterm": "FOB",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 11.48,
+      "fxRateCurrency": "CNY"
+    },
+    {
+      "rfxLineNo": 1,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 2,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 3,
+      "vendorId": "v5",
+      "rawPrice": 5.8,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 581.6732999999999,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 4,
+      "vendorId": "v5",
+      "rawPrice": 2.1,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 210.60584999999998,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 5,
+      "vendorId": "v5",
+      "rawPrice": 1.15,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 115.331775,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 6,
+      "vendorId": "v5",
+      "rawPrice": 1.28,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 128.36928,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 7,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 8,
+      "vendorId": "v5",
+      "rawPrice": 0.18,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 18.05193,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 9,
+      "vendorId": "v5",
+      "rawPrice": 0.52,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 52.15002,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 10,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 11,
+      "vendorId": "v5",
+      "rawPrice": 6.2,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 621.7887,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 12,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 13,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 14,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 15,
+      "vendorId": "v5",
+      "rawPrice": 1,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 100.2885,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 16,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 17,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 18,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 19,
+      "vendorId": "v5",
+      "rawPrice": 10.5,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 1053.02925,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 20,
+      "vendorId": "v5",
+      "rawPrice": 0.075,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 7.521637499999999,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 21,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 22,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 23,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 24,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 25,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 26,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 27,
+      "vendorId": "v5",
+      "rawPrice": 1.15,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 115.331775,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 28,
+      "vendorId": "v5",
+      "rawPrice": 0.58,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "QUOTED",
+      "landed_inr": 58.16732999999999,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 29,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    },
+    {
+      "rfxLineNo": 30,
+      "vendorId": "v5",
+      "rawPrice": null,
+      "rawCurrency": "EUR",
+      "incoterm": "CIF",
+      "state": "NOT_QUOTED",
+      "landed_inr": null,
+      "fxRate": 90.35,
+      "fxRateCurrency": "EUR"
+    }
+  ],
+  "fxRates": {
+    "CNY_INR": 11.48,
+    "EUR_INR": 90.35
+  },
+  "meta": {
+    "v1": {
+      "country": "IN",
+      "currency": "INR",
+      "incoterm": "EXW",
+      "freight": 166.66666666666666,
+      "discountRate": 0.03
+    },
+    "v2": {
+      "country": "IN",
+      "currency": "INR",
+      "incoterm": "EXW",
+      "freight": 160.71428571428572,
+      "discountRate": 0
+    },
+    "v3": {
+      "country": "IN",
+      "currency": "INR",
+      "incoterm": "EXW",
+      "freight": 0,
+      "discountRate": 0
+    },
+    "v4": {
+      "country": "CN",
+      "currency": "CNY",
+      "incoterm": "FOB",
+      "freight": 8.571428571428571,
+      "discountRate": 0.05
+    },
+    "v5": {
+      "country": "DE",
+      "currency": "EUR",
+      "incoterm": "CIF",
+      "freight": 0,
+      "discountRate": 0
+    }
+  }
+}

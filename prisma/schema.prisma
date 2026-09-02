@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model RfxEvent {
+  id                 String    @id @default(cuid())
+  title              String
+  category           String
+  status             String    @default("DRAFT") // DRAFT | ACTIVE | CLOSED | AWARDED
+  buyerId            String
+  currency           String    @default("INR")
+  deliveryLocation   String
+  needByDate         DateTime
+  evaluationRubric   String    @default("{}") // JSON
+  version            Int       @default(1)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  lines              RfxLine[]
+  questionnaire      Questionnaire?
+  dispatches         Dispatch[]
+  inboundMessages    InboundMessage[]
+  quotes             Quote[]
+  exceptions         Exception[]
+  analyses           Analysis[]
+  awardDecision      AwardDecision?
+  auditEvents        AuditEvent[]
+}
+
+model RfxLine {
+  id               String    @id @default(cuid())
+  eventId          String
+  lineNo           Int
+  description      String
+  specAttributes   String    @default("{}") // JSON
+  quantity         Float
+  uom              String
+  packSize         Float?
+  hsCode           String?
+  deliveryLocation String?
+  weightPerUnit    Float?    // kg
+
+  event            RfxEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  quoteLines       QuoteLine[]
+  exceptions       Exception[]
+
+  @@unique([eventId, lineNo])
+}
+
+model Questionnaire {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  questions String   // JSON: Array<{ id, text, answerType, isGate, weight }>
+
+  event     RfxEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  responses QuestionnaireResponse[]
+}
+
+model Vendor {
+  id            String     @id @default(cuid())
+  name          String
+  country       String
+  currency      String
+  contactEmail  String
+  channel       String     @default("EMAIL") // EMAIL | PORTAL
+  incoterm      String?
+  gstin         String?
+
+  dispatches    Dispatch[]
+  inboundMessages InboundMessage[]
+  quotes        Quote[]
+}
+
+model Dispatch {
+  id              String    @id @default(cuid())
+  eventId         String
+  vendorId        String
+  threadToken     String    @unique @default(cuid())
+  sentAt          DateTime?
+  deliveryStatus  String    @default("PENDING") // PENDING | SENT | DELIVERED | FAILED
+  remindersSent   Int       @default(0)
+  deadline        DateTime?
+  deadlineTimezone String?
+
+  event           RfxEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  vendor          Vendor    @relation(fields: [vendorId], references: [id])
+
+  @@unique([eventId, vendorId])
+}
+
+model InboundMessage {
+  id                    String     @id @default(cuid())
+  eventId               String?
+  vendorId              String?
+  threadToken           String?
+  from                  String
+  subject               String
+  body                  String
+  receivedAt            DateTime
+  attributionConfidence Float?
+  status                String     @default("PENDING") // PENDING | PROCESSING | PROCESSED | QUARANTINED
+  supersedesId          String?
+
+  event                 RfxEvent?  @relation(fields: [eventId], references: [id])
+  vendor                Vendor?    @relation(fields: [vendorId], references: [id])
+  supersedes            InboundMessage? @relation("Supersession", fields: [supersedesId], references: [id])
+  supersededBy          InboundMessage[] @relation("Supersession")
+  artifacts             Artifact[]
+}
+
+model Artifact {
+  id           String    @id @default(cuid())
+  messageId    String
+  filename     String
+  mimeType     String
+  sha256       String
+  classifiedAs String?   // EXCEL | PDF | WORD | IMAGE | PROSE
+  storagePath  String
+
+  message      InboundMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  quoteLines   QuoteLine[]
+
+  @@unique([sha256]) // content-hash dedup
+}
+
+model Quote {
+  id           String    @id @default(cuid())
+  eventId      String
+  vendorId     String
+  version      Int       @default(1)
+  isCurrent    Boolean   @default(true)
+  incoterm     String
+  currency     String
+  fxRate       Float?
+  fxRateDate   DateTime?
+  validityDays Int?
+  leadTimeDays Int?
+  submittedAt  DateTime  @default(now())
+
+  event        RfxEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  vendor       Vendor    @relation(fields: [vendorId], references: [id])
+  lines        QuoteLine[]
+  discounts    Discount[]
+  charges      Charge[]
+  responses    QuestionnaireResponse[]
+}
+
+model QuoteLine {
+  id                   String    @id @default(cuid())
+  quoteId              String
+  rfxLineId            String?
+  artifactId           String?
+  rawDescription       String
+  rawUnitPrice         Float?
+  rawUom               String?
+  rawCurrency          String?
+  // QUOTED | NOT_QUOTED | NO_BID | ILLEGIBLE | CONFLICTED | UNRESOLVABLE
+  state                String    @default("QUOTED")
+  normalizedLandedCost Float?    // INR, net recoverable tax
+  confidence           Float?    // 0..1
+  provenance           String    // JSON: { artifactId, page?, cellRef?, bbox?, snippet }
+  assumptions          String    @default("{}") // JSON
+  conflictsWith        String?   // QuoteLine id
+
+  quote                Quote     @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  rfxLine              RfxLine?  @relation(fields: [rfxLineId], references: [id])
+  artifact             Artifact? @relation(fields: [artifactId], references: [id])
+  exceptions           Exception[]
+}
+
+model Discount {
+  id      String  @id @default(cuid())
+  quoteId String
+  type    String  // PERCENTAGE | FIXED | CONDITIONAL
+  value   Float
+  scope   String  // JSON: { lineIds?: string[], isBasket?: boolean, condition?: string }
+
+  quote   Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+}
+
+model Charge {
+  id      String  @id @default(cuid())
+  quoteId String
+  type    String  // FREIGHT | TOOLING | DUTY | CLEARING | INSURANCE | OTHER
+  value   Float
+  scope   String  // JSON: { lineIds?: string[], isBasket?: boolean }
+
+  quote   Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+}
+
+model QuestionnaireResponse {
+  id              String        @id @default(cuid())
+  quoteId         String
+  questionnaireId String
+  answers         String        // JSON: { [questionId]: { value, evidence } }
+  gateResult      Boolean?      // null = not evaluated, true = passed, false = failed
+  evidence        String        @default("{}") // JSON
+
+  quote           Quote         @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  questionnaire   Questionnaire @relation(fields: [questionnaireId], references: [id])
+}
+
+model Exception {
+  id              String    @id @default(cuid())
+  eventId         String
+  quoteLineId     String?
+  rfxLineId       String?
+  type            String    // UNRESOLVABLE_UOM | MISSING_PRICE | AMBIGUOUS_MATCH | CURRENCY_INFERRED | ILLEGIBLE | OUTLIER | CONFLICT | INJECTION_DETECTED
+  reason          String
+  rupeeImpact     Float?
+  uncertainty     Float?    // 0..1
+  priority        Float?    // computed: rupeeImpact * uncertainty
+  status          String    @default("OPEN") // OPEN | ACCEPTED | CORRECTED | DISMISSED
+  resolvedBy      String?
+  resolutionNote  String?
+  resolvedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  event           RfxEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  quoteLine       QuoteLine? @relation(fields: [quoteLineId], references: [id])
+  rfxLine         RfxLine?  @relation(fields: [rfxLineId], references: [id])
+}
+
+model Analysis {
+  id              String    @id @default(cuid())
+  eventId         String
+  question        String
+  structuredQuery String    // JSON
+  result          String    // JSON
+  modelVersion    String
+  promptVersion   String
+  isSnapshot      Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+
+  event           RfxEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model AwardDecision {
+  id                String   @id @default(cuid())
+  eventId           String   @unique
+  allocations       String   // JSON: Array<{ rfxLineId, vendorId, quoteLineId, reason, landed_inr }>
+  rationale         String
+  overridden        Boolean  @default(false)
+  overrideReason    String?
+  snapshotAnalysisId String?
+  decidedAt         DateTime @default(now())
+
+  event             RfxEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  eventId   String?
+  actor     String
+  action    String
+  payload   String   // JSON
+  createdAt DateTime @default(now())
+
+  event     RfxEvent? @relation(fields: [eventId], references: [id])
+}
