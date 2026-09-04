@@ -1,7 +1,9 @@
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { Package } from "lucide-react";
+import { AlertTriangle, Package, ShieldCheck } from "lucide-react";
+import LineDetail from "./LineDetail";
+import type { RfxLineData } from "./LineDetail";
 
 export default async function RfxPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,104 +21,134 @@ export default async function RfxPage({ params }: { params: Promise<{ id: string
 
   const rubric = (() => { try { return JSON.parse(event.evaluationRubric); } catch { return {}; } })();
 
+  // Summary stats
+  const gateItems   = lines.filter(l => l.isGateItem).length;
+  const sampleLines = lines.filter(l => l.sampleRequired).length;
+  const noSubLines  = lines.filter(l => !l.substitutionAllowed).length;
+  const totalWeight = lines.reduce((s, l) => s + (l.evaluationWeight ?? 0), 0);
+
   return (
     <div className="flex flex-col gap-6">
-      {/* Event details */}
-      <section className="bg-white border rounded-lg p-5">
-        <h2 className="font-semibold text-gray-800 mb-3">Event details</h2>
+      {/* Event header */}
+      <section className="bg-white border rounded-xl p-5">
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h2 className="font-semibold text-gray-800">Event details</h2>
+            <p className="text-sm text-gray-400 mt-0.5">{event.category} · {event.deliveryLocation}</p>
+          </div>
+          <Badge variant={event.status === "ACTIVE" ? "success" : "secondary"} className="shrink-0">
+            {event.status}
+          </Badge>
+        </div>
+
         <dl className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
-            <dt className="text-gray-500">Category</dt>
-            <dd className="font-medium mt-0.5">{event.category}</dd>
-          </div>
-          <div>
-            <dt className="text-gray-500">Currency</dt>
+            <dt className="text-[11px] text-gray-400 uppercase tracking-wide">Event currency</dt>
             <dd className="font-medium mt-0.5">{event.currency}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Delivery location</dt>
+            <dt className="text-[11px] text-gray-400 uppercase tracking-wide">Need-by date</dt>
+            <dd className="font-medium mt-0.5">
+              {event.needByDate.toLocaleDateString("en-IN", { dateStyle: "long" })}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-gray-400 uppercase tracking-wide">Delivery</dt>
             <dd className="font-medium mt-0.5">{event.deliveryLocation}</dd>
           </div>
           <div>
-            <dt className="text-gray-500">Need-by date</dt>
-            <dd className="font-medium mt-0.5">{event.needByDate.toLocaleDateString("en-IN")}</dd>
+            <dt className="text-[11px] text-gray-400 uppercase tracking-wide">Version</dt>
+            <dd className="font-medium mt-0.5">v{event.version}</dd>
           </div>
         </dl>
+
         {Object.keys(rubric).length > 0 && (
-          <div className="mt-4 pt-4 border-t">
-            <dt className="text-gray-500 text-sm mb-2">Evaluation rubric</dt>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(rubric).map(([k, v]) => (
-                <Badge key={k} variant="secondary" className="text-xs font-normal">
-                  {k}: <span className="font-semibold ml-1">{String(v)}</span>
-                </Badge>
-              ))}
-            </div>
+          <div className="mt-4 pt-4 border-t flex flex-wrap gap-2">
+            <span className="text-xs text-gray-400 self-center">Rubric:</span>
+            {Object.entries(rubric).map(([k, v]) => (
+              <Badge key={k} variant="secondary" className="text-xs font-normal">
+                {k}: <span className="font-semibold ml-1">{String(v)}</span>
+              </Badge>
+            ))}
           </div>
         )}
       </section>
 
-      {/* Lines table */}
+      {/* Line items */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-gray-800">
-            Line items
-            <span className="text-gray-400 font-normal ml-2 text-sm">({lines.length})</span>
-          </h2>
+          <div>
+            <h2 className="font-semibold text-gray-800">
+              Line items
+              <span className="text-gray-400 font-normal ml-2 text-sm">({lines.length})</span>
+            </h2>
+          </div>
+          {/* Summary pills */}
+          <div className="flex items-center gap-2 text-xs flex-wrap justify-end">
+            {gateItems > 0 && (
+              <span className="flex items-center gap-1 border border-amber-200 bg-amber-50 text-amber-700 rounded-full px-2.5 py-1">
+                <AlertTriangle className="h-3 w-3" /> {gateItems} gate
+              </span>
+            )}
+            {sampleLines > 0 && (
+              <span className="flex items-center gap-1 border rounded-full px-2.5 py-1 text-gray-600">
+                <Package className="h-3 w-3" /> {sampleLines} sample req.
+              </span>
+            )}
+            {noSubLines > 0 && (
+              <span className="flex items-center gap-1 border rounded-full px-2.5 py-1 text-gray-600">
+                <ShieldCheck className="h-3 w-3" /> {noSubLines} no sub.
+              </span>
+            )}
+            {totalWeight > 0 && (
+              <span className="text-gray-400">
+                Σ weight {totalWeight}%
+              </span>
+            )}
+          </div>
         </div>
+
         {lines.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed rounded-lg">
+          <div className="text-center py-12 border-2 border-dashed rounded-xl">
             <Package className="h-10 w-10 text-gray-300 mx-auto mb-2" />
             <p className="text-gray-400">No lines yet</p>
           </div>
         ) : (
-          <div className="border rounded-lg overflow-hidden">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 border-b">
-                  <th className="text-left px-3 py-2.5 font-medium text-gray-600 w-8">#</th>
-                  <th className="text-left px-3 py-2.5 font-medium text-gray-600">Description</th>
-                  <th className="text-right px-3 py-2.5 font-medium text-gray-600">Qty</th>
-                  <th className="text-left px-3 py-2.5 font-medium text-gray-600">UoM</th>
-                  <th className="text-left px-3 py-2.5 font-medium text-gray-600">HS Code</th>
-                  <th className="text-right px-3 py-2.5 font-medium text-gray-600">Pack size</th>
-                  <th className="text-right px-3 py-2.5 font-medium text-gray-600">Weight/unit</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line, i) => {
-                  const spec = (() => { try { return JSON.parse(line.specAttributes); } catch { return {}; } })();
-                  return (
-                    <tr key={line.id} className={`border-b last:border-0 ${i % 2 === 0 ? "bg-white" : "bg-gray-50/40"}`}>
-                      <td className="px-3 py-2 text-gray-400 font-mono text-xs">{line.lineNo}</td>
-                      <td className="px-3 py-2">
-                        <div className="font-medium text-gray-900">{line.description}</div>
-                        {Object.keys(spec).length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {Object.entries(spec).map(([k, v]) => (
-                              <span key={k} className="text-xs text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
-                                {k}: {String(v)}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-right font-mono text-sm">
-                        {line.quantity.toLocaleString("en-IN")}
-                      </td>
-                      <td className="px-3 py-2 text-gray-600">{line.uom}</td>
-                      <td className="px-3 py-2 font-mono text-xs text-gray-500">{line.hsCode ?? "—"}</td>
-                      <td className="px-3 py-2 text-right text-xs text-gray-500 font-mono">
-                        {line.packSize != null ? line.packSize.toLocaleString("en-IN") : "—"}
-                      </td>
-                      <td className="px-3 py-2 text-right text-xs text-gray-500 font-mono">
-                        {line.weightPerUnit != null ? `${line.weightPerUnit} kg` : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="flex flex-col gap-2">
+            {lines.map(line => (
+              <LineDetail
+                key={line.id}
+                line={{
+                  id:               line.id,
+                  lineNo:           line.lineNo,
+                  description:      line.description,
+                  quantity:         line.quantity,
+                  uom:              line.uom,
+                  hsCode:           line.hsCode ?? null,
+                  weightPerUnit:    line.weightPerUnit ?? null,
+                  deliveryLocation: line.deliveryLocation ?? null,
+                  buyerPartNo:      line.buyerPartNo ?? null,
+                  mfgPartNo:        line.mfgPartNo ?? null,
+                  drawingRef:       line.drawingRef ?? null,
+                  dimensions:       line.dimensions ?? null,
+                  material:         line.material ?? null,
+                  standards:        line.standards,
+                  certifications:   line.certifications,
+                  color:            line.color ?? null,
+                  brandPreference:  line.brandPreference,
+                  approvedBrands:   line.approvedBrands,
+                  moq:              line.moq ?? null,
+                  packUom:          line.packUom ?? null,
+                  targetPrice:      line.targetPrice ?? null,
+                  targetCurrency:   line.targetCurrency ?? null,
+                  priceValidityDays: line.priceValidityDays ?? null,
+                  sampleRequired:   line.sampleRequired,
+                  substitutionAllowed: line.substitutionAllowed,
+                  isGateItem:       line.isGateItem,
+                  evaluationWeight: line.evaluationWeight ?? null,
+                } satisfies RfxLineData}
+              />
+            ))}
           </div>
         )}
       </section>
@@ -130,7 +162,7 @@ export default async function RfxPage({ params }: { params: Promise<{ id: string
           </h2>
           <div className="flex flex-col gap-2">
             {questions.map((q, i) => (
-              <div key={q.id} className="flex items-start gap-3 border rounded-lg px-4 py-3 bg-white">
+              <div key={q.id} className="flex items-start gap-3 border rounded-xl px-4 py-3 bg-white">
                 <span className="text-xs font-mono text-gray-400 mt-0.5 w-5 shrink-0">{i + 1}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-gray-900">{q.text}</p>

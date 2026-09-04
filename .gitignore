@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+evals/scorecard/latest.json
+storage/artifacts/eval/
 
 # next.js
 /.next/

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, Loader2, Bot, User, Lightbulb } from "lucide-react";
+import AnalystResultView from "./AnalystResultView";
 
 interface HistoryEntry {
   id: string;
@@ -29,6 +30,7 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   id: string;
+  result?: Record<string, unknown>;
 }
 
 export default function AnalystChat({ eventId, history }: Props) {
@@ -61,11 +63,12 @@ export default function AnalystChat({ eventId, history }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ eventId, question: trimmed }),
       });
-      const data = await res.json() as { narrative: string; analysisId: string };
+      const data = await res.json() as { narrative: string; analysisId: string; result?: Record<string, unknown> };
       setMessages(prev => [...prev, {
         role: "assistant",
         content: data.narrative ?? "No result",
         id: data.analysisId ?? Date.now().toString() + "-a",
+        result: data.result,
       }]);
     } catch {
       setMessages(prev => [...prev, {
@@ -108,14 +111,17 @@ export default function AnalystChat({ eventId, history }: Props) {
                   <Bot className="h-4 w-4 text-blue-600" />
                 </div>
               )}
-              <div
-                className={`max-w-[80%] rounded-lg px-4 py-3 text-sm whitespace-pre-wrap leading-relaxed ${
-                  msg.role === "user"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white border text-gray-800 font-mono text-xs"
-                }`}
-              >
-                {msg.content}
+              <div className={msg.role === "assistant" ? "max-w-[92%] flex flex-col" : "max-w-[80%]"}>
+                <div
+                  className={`rounded-lg px-4 py-3 text-sm whitespace-pre-wrap leading-relaxed ${
+                    msg.role === "user"
+                      ? "bg-blue-600 text-white"
+                      : "bg-white border text-gray-800 font-mono text-xs"
+                  }`}
+                >
+                  {msg.content}
+                </div>
+                {msg.role === "assistant" && msg.result && <AnalystResultView result={msg.result} />}
               </div>
               {msg.role === "user" && (
                 <div className="h-7 w-7 rounded-full bg-gray-200 flex items-center justify-center shrink-0 mt-0.5">

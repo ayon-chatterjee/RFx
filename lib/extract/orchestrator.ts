@@ -11,6 +11,11 @@ import fs from "fs";
 import path from "path";
 import { runGuardrails, worstResult } from "@/lib/guardrails/index";
 import { getParser } from "@/lib/parsers/index";
+import { getStorage } from "@/lib/storage";
+import { ExtractorError } from "@/lib/errors";
+import { matchQuoteLinesToRfxLines } from "@/lib/match/lineMatcher";
+import { normaliseQuote, runOutlierCheck } from "@/lib/normalize/index";
+import { extractQuestionnaireAnswers, computeGateResult, type QuestionnaireQuestion } from "./questionnaire";
 import { ExtractedQuoteSchema } from "./schemas";
 import type { ExtractedQuote } from "./schemas";
 
@@ -29,6 +34,11 @@ interface InboxMessage {
     mimeType: string;
     content: string;
     description?: string;
+    /** Path (relative to project root) to a real binary file, written by
+     * scripts/generate-fixtures.ts. When present, the real file bytes are
+     * used instead of the JSON fixture-mode `content` string, so ingestion
+     * exercises the actual parser code paths, not the fixture shortcuts. */
+    binaryPath?: string;
   }>;
   tags?: string[];
 }
@@ -85,6 +95,9 @@ export async function runIngestion(eventId: string): Promise<IngestResult> {
   // Get dispatch thread tokens for this event
   const dispatches = await db.dispatch.findMany({ where: { eventId }, include: { vendor: true } });
   const tokenToVendor = new Map(dispatches.map(d => [d.threadToken, d.vendor]));
+
+  const questionnaireRow = await db.questionnaire.findUnique({ where: { eventId } });
+  const questions: QuestionnaireQuestion[] = questionnaireRow ? JSON.parse(questionnaireRow.questions) : [];
 
   // Sort messages by receivedAt so supersession order is correct
   messages.sort((a, b) => new Date(a.receivedAt).getTime() - new Date(b.receivedAt).getTime());
@@ -183,79 +196,77 @@ export async function runIngestion(eventId: string): Promise<IngestResult> {
 
     lastMessageByThread.set(msg.threadToken, msg.id);
 
-    // Process attachments
-    for (const att of msg.attachments ?? []) {
-      const sha256 = crypto.createHash("sha256")
-        .update(`${msg.id}:${att.filename}`)
-        .digest("hex")
-        .slice(0, 64);
+    // Process attachments. Vendors who reply with no attachment at all — the
+    // brief's "one email that just says '₹42/kg for the 5-ply...'" case —
+    // have the quote in the email body itself, so that body is ingested as a
+    // virtual plain-text artifact rather than silently dropped.
+    const storage = getStorage();
+    const attachments = msg.attachments ?? [];
+    const contentSources: Array<{ filename: string; mimeType: string; rawContent: Buffer | string }> =
+      attachments.length > 0
+        ? attachments.map(att => ({
+            filename: att.filename,
+            mimeType: att.mimeType,
+            rawContent: att.binaryPath
+              ? fs.readFileSync(path.join(process.cwd(), att.binaryPath))
+              : att.content,
+          }))
+        : [{ filename: `${msg.id}_body.txt`, mimeType: "text/plain", rawContent: cleanBody }];
 
-      // Content-hash dedup
-      const existing = await db.artifact.findUnique({ where: { sha256 } });
-      if (existing) continue;
-
-      // Classify artifact
-      const classifiedAs = classifyByMime(att.mimeType, att.filename);
-
-      // Store artifact record
-      const storagePath = `storage/fixtures/${msg.id}_${att.filename}`;
-      const artifact = await db.artifact.create({
-        data: {
-          messageId: inbound.id,
-          filename: att.filename,
-          mimeType: att.mimeType,
-          sha256,
-          classifiedAs,
-          storagePath,
-        },
+    for (const src of contentSources) {
+      const outcome = await ingestContent({
+        eventId,
+        msgId: msg.id,
+        inboundMessageDbId: inbound.id,
+        vendorId: vendor?.id ?? "",
+        filename: src.filename,
+        mimeType: src.mimeType,
+        rawContent: src.rawContent,
+        isSupersession: supersedesId !== null,
+        storage,
       });
+      result.exceptionsCreated += outcome.exceptionsCreated;
+      if (outcome.extracted) result.artifactsExtracted++;
+    }
 
-      // Run extraction
-      try {
-        const parserCtx = {
-          artifactId: artifact.id,
-          filename: att.filename,
-          mimeType: att.mimeType,
-          storagePath,
-          content: att.content, // string fixture content
-        };
-
-        const parser = getParser(parserCtx);
-        const extracted = await parser.parse(parserCtx);
-
-        // Validate with Zod
-        const parsed = ExtractedQuoteSchema.safeParse(extracted);
-        if (!parsed.success) {
-          await createException(eventId, null, "UNRESOLVABLE_UOM", `Extraction schema validation failed: ${parsed.error.message}`);
-          result.exceptionsCreated++;
-          continue;
-        }
-
-        // Run extract-stage guardrails
-        const extractGuards = await runGuardrails("extract", {
-          stage: "extract",
-          eventId,
-          artifactId: artifact.id,
-          extractedValue: extracted,
+    // Questionnaire answers usually arrive in the same email as the quote,
+    // not as a separate document — extract them from the message body once
+    // a quote exists for this vendor. Gate pass/fail is computed
+    // deterministically from the extracted answers, never by the model.
+    if (vendor && questions.length > 0) {
+      const currentQuote = await db.quote.findFirst({
+        where: { eventId, vendorId: vendor.id, isCurrent: true },
+        orderBy: { submittedAt: "desc" },
+      });
+      if (currentQuote) {
+        const alreadyAnswered = await db.questionnaireResponse.findFirst({
+          where: { quoteId: currentQuote.id },
         });
-        if (worstResult(extractGuards) === "block") {
-          await createException(eventId, null, "UNRESOLVABLE_UOM", "Extract guardrail blocked result");
-          result.exceptionsCreated++;
-          continue;
+        if (!alreadyAnswered) {
+          try {
+            const answers = await extractQuestionnaireAnswers(cleanBody, questions, eventId);
+            if (answers.length > 0) {
+              const gateResult = computeGateResult(answers, questions);
+              await db.questionnaireResponse.create({
+                data: {
+                  quoteId: currentQuote.id,
+                  questionnaireId: questionnaireRow!.id,
+                  answers: JSON.stringify(Object.fromEntries(answers.map(a => [a.questionId, a]))),
+                  gateResult,
+                  evidence: JSON.stringify(answers.map(a => ({ questionId: a.questionId, evidence: a.evidence }))),
+                },
+              });
+            }
+          } catch (err) {
+            await createException(
+              eventId,
+              null,
+              "PARSE_ERROR",
+              `Questionnaire extraction failed for ${vendor.name}: ${err instanceof Error ? err.message : String(err)}`,
+            );
+            result.exceptionsCreated++;
+          }
         }
-
-        // Persist to Quote + QuoteLines (handled by normalisation engine)
-        await persistExtractedQuote(eventId, vendor?.id ?? "", artifact.id, extracted, supersedesId !== null);
-        result.artifactsExtracted++;
-      } catch (err) {
-        // Graceful degradation — failed extraction creates a queue item, not a disappeared document
-        await createException(
-          eventId,
-          null,
-          "UNRESOLVABLE_UOM",
-          `Parser error for ${att.filename}: ${err instanceof Error ? err.message : String(err)}`,
-        );
-        result.exceptionsCreated++;
       }
     }
 
@@ -271,14 +282,101 @@ export async function runIngestion(eventId: string): Promise<IngestResult> {
   return result;
 }
 
+interface IngestContentArgs {
+  eventId: string;
+  msgId: string;
+  inboundMessageDbId: string;
+  vendorId: string;
+  filename: string;
+  mimeType: string;
+  rawContent: Buffer | string;
+  isSupersession: boolean;
+  storage: ReturnType<typeof getStorage>;
+}
+
+/** One content blob (a real attachment, or a vendor's plain-text email body
+ * treated as a virtual attachment) through: dedup → store → parse → validate
+ * → guardrails → persist → line-match. Shared so attachment-bearing and
+ * body-only vendor replies go through identical handling. */
+async function ingestContent(args: IngestContentArgs): Promise<{ extracted: boolean; exceptionsCreated: number }> {
+  const { eventId, msgId, inboundMessageDbId, vendorId, filename, mimeType, rawContent, isSupersession, storage } = args;
+
+  const sha256 = crypto.createHash("sha256")
+    .update(Buffer.isBuffer(rawContent) ? rawContent : Buffer.from(rawContent, "utf8"))
+    .digest("hex");
+
+  const existing = await db.artifact.findUnique({ where: { sha256 } });
+  if (existing) return { extracted: false, exceptionsCreated: 0 };
+
+  const classifiedAs = classifyByMime(mimeType, filename);
+  const storageKey = `${eventId}/${msgId}/${filename}`;
+  const storagePath = await storage.write(
+    storageKey,
+    Buffer.isBuffer(rawContent) ? rawContent : Buffer.from(rawContent, "utf8")
+  );
+
+  const artifact = await db.artifact.create({
+    data: { messageId: inboundMessageDbId, filename, mimeType, sha256, classifiedAs, storagePath },
+  });
+
+  try {
+    const parserCtx = { artifactId: artifact.id, filename, mimeType, storagePath, content: rawContent, eventId };
+    const parser = getParser(parserCtx);
+    const extracted = await parser.parse(parserCtx);
+
+    const parsed = ExtractedQuoteSchema.safeParse(extracted);
+    if (!parsed.success) {
+      await createException(eventId, null, "UNRESOLVABLE_UOM", `Extraction schema validation failed: ${parsed.error.message}`);
+      return { extracted: false, exceptionsCreated: 1 };
+    }
+
+    const extractGuards = await runGuardrails("extract", {
+      stage: "extract",
+      eventId,
+      artifactId: artifact.id,
+      extractedValue: extracted,
+    });
+    if (worstResult(extractGuards) === "block") {
+      await createException(eventId, null, "UNRESOLVABLE_UOM", "Extract guardrail blocked result");
+      return { extracted: false, exceptionsCreated: 1 };
+    }
+
+    // Persist to Quote + QuoteLines, then resolve each line to its canonical
+    // RfxLine (spec/UoM/description matching; ambiguous or unmatched lines
+    // become AMBIGUOUS_MATCH exceptions, not silent gaps), then run the
+    // deterministic normalisation engine (FX/UoM/incoterm/tax → landed INR)
+    // and flag statistical outliers against peer vendor prices.
+    const quoteId = await persistExtractedQuote(eventId, vendorId, artifact.id, extracted, isSupersession);
+    let matchExceptions = 0;
+    if (quoteId) {
+      const matches = await matchQuoteLinesToRfxLines(eventId, quoteId);
+      matchExceptions = matches.filter(m => m.isAmbiguous || m.rfxLineId === null).length;
+      const normalised = await normaliseQuote(eventId, quoteId);
+      await runOutlierCheck(eventId, quoteId, normalised);
+    }
+    return { extracted: true, exceptionsCreated: matchExceptions };
+  } catch (err) {
+    // Graceful degradation — a failing artifact becomes an open exception,
+    // never a crashed run or a silently-dropped document.
+    const isExtractorError = err instanceof ExtractorError;
+    await createException(
+      eventId,
+      null,
+      isExtractorError ? "PARSE_ERROR" : "UNRESOLVABLE_UOM",
+      `Parser error for ${filename}: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return { extracted: false, exceptionsCreated: 1 };
+  }
+}
+
 async function persistExtractedQuote(
   eventId: string,
   vendorId: string,
   artifactId: string,
   extracted: ExtractedQuote,
   isSupersession: boolean,
-): Promise<void> {
-  if (!vendorId) return;
+): Promise<string | null> {
+  if (!vendorId) return null;
 
   // Mark previous current quotes as non-current if this is a supersession
   if (isSupersession) {
@@ -325,9 +423,10 @@ async function persistExtractedQuote(
     });
   }
 
-  // Persist quote lines (rfxLineId resolved by line matcher in next step)
+  // Persist quote lines (rfxLineId resolved by the line matcher, called by the
+  // orchestrator right after this returns — see matchQuoteLinesToRfxLines)
   for (const line of extracted.lines) {
-    await db.quoteLine.create({
+    const quoteLine = await db.quoteLine.create({
       data: {
         quoteId: quote.id,
         artifactId,
@@ -335,13 +434,34 @@ async function persistExtractedQuote(
         rawUnitPrice: line.rawUnitPrice.value,
         rawUom: line.rawUom.value,
         rawCurrency: line.rawCurrency.value,
+        vendorLineRef: line.vendorLineRef || null,
         state: line.state,
         confidence: Math.min(line.rawUnitPrice.confidence, line.rawDescription.confidence),
         provenance: JSON.stringify(line.rawUnitPrice.provenance),
         assumptions: JSON.stringify(line.assumptions ?? {}),
       },
     });
+
+    // A line whose own currency disagrees with the document's dominant
+    // currency (e.g. a stray ¥ annotation on an otherwise USD rate card) is
+    // genuinely ambiguous — flag it deterministically rather than trusting
+    // the extraction confidence alone to catch it.
+    const docCurrency = extracted.currency.value?.toUpperCase();
+    const lineCurrency = line.rawCurrency.value?.toUpperCase();
+    if (line.state === "QUOTED" && docCurrency && lineCurrency && lineCurrency !== docCurrency) {
+      await db.exception.create({
+        data: {
+          eventId,
+          quoteLineId: quoteLine.id,
+          type: "CURRENCY_INFERRED",
+          reason: `Line currency "${lineCurrency}" differs from the document's dominant currency "${docCurrency}" — verify before use.`,
+          status: "OPEN",
+        },
+      });
+    }
   }
+
+  return quote.id;
 }
 
 function loadMockInbox(): InboxMessage[] {

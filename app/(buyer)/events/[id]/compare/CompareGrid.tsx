@@ -2,11 +2,18 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ExternalLink, AlertCircle, MinusCircle, HelpCircle, CheckCircle2 } from "lucide-react";
+import { ExternalLink, AlertCircle, MinusCircle, HelpCircle, CheckCircle2, Clock, Download } from "lucide-react";
 import { cn, fmtCurrency, fmt, confidenceColor } from "@/lib/utils";
 
 interface RfxLine {
   id: string; lineNo: number; description: string; uom: string; quantity: number; hsCode?: string;
+  buyerPartNo?: string | null;
+  moq?: number | null;
+  targetPrice?: number | null;
+  targetCurrency?: string | null;
+  isGateItem?: boolean;
+  sampleRequired?: boolean;
+  material?: string | null;
 }
 interface Vendor {
   id: string; name: string; country: string; currency: string; incoterm: string;
@@ -30,6 +37,7 @@ interface Props {
 }
 
 const STATE_ICON: Record<string, React.ReactNode> = {
+  AWAITING: <Clock className="h-3.5 w-3.5 text-gray-300" />,
   NOT_QUOTED: <MinusCircle className="h-3.5 w-3.5 text-gray-400" />,
   NOT_DISPATCHED: <MinusCircle className="h-3.5 w-3.5 text-gray-300" />,
   NO_BID: <MinusCircle className="h-3.5 w-3.5 text-orange-400" />,
@@ -39,6 +47,7 @@ const STATE_ICON: Record<string, React.ReactNode> = {
 };
 
 const STATE_LABEL: Record<string, string> = {
+  AWAITING: "Awaiting quote",
   NOT_QUOTED: "Not quoted",
   NOT_DISPATCHED: "Not dispatched",
   NO_BID: "No bid",
@@ -66,6 +75,7 @@ function ProvenanceHint({ provenance, assumptions }: { provenance?: string; assu
 
   const snippet = (prov as { snippet?: string }).snippet;
   const notes = (assum as { notes?: string[] }).notes ?? [];
+  const artifactId = (prov as { artifactId?: string }).artifactId;
 
   if (!snippet && notes.length === 0) return null;
 
@@ -89,6 +99,15 @@ function ProvenanceHint({ provenance, assumptions }: { provenance?: string; assu
             <div><span className="font-semibold">Page:</span> {(prov as { page: number }).page}</div>
           )}
           {notes.map((n, i) => <div key={i} className="text-gray-400">{n}</div>)}
+          {artifactId && artifactId !== "manual" && (
+            <a
+              href={`/api/artifacts/${artifactId}/download`}
+              className="flex items-center gap-1 text-blue-600 hover:text-blue-800 pt-1.5 mt-1.5 border-t border-gray-100 font-medium"
+              onClick={e => e.stopPropagation()}
+            >
+              <Download className="h-3 w-3" /> View source document
+            </a>
+          )}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
@@ -110,7 +129,7 @@ export default function CompareGrid({ rfxLines, vendors, gridData, vendorCoverag
   return (
     <div className="flex flex-col gap-2">
       {/* Controls */}
-      <div className="flex items-center gap-3 text-xs">
+      <div className="flex items-center justify-between gap-3 text-xs">
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input
             type="checkbox"
@@ -120,6 +139,12 @@ export default function CompareGrid({ rfxLines, vendors, gridData, vendorCoverag
           />
           Highlight cheapest per line
         </label>
+        <a
+          href={`/api/events/${eventId}/compare-export`}
+          className="flex items-center gap-1.5 text-gray-500 hover:text-blue-600 border rounded px-2 py-1 bg-white transition-colors"
+        >
+          <Download className="h-3 w-3" /> Export XLSX
+        </a>
       </div>
 
       {/* Vendor coverage summary */}
@@ -166,11 +191,32 @@ export default function CompareGrid({ rfxLines, vendors, gridData, vendorCoverag
               >
                 <td className="px-3 py-2 text-gray-400 text-xs font-mono">{rfxLine.lineNo}</td>
                 <td className="px-3 py-2">
-                  <div className="font-medium text-gray-900 leading-snug">{rfxLine.description}</div>
-                  <div className="text-xs text-gray-400 mt-0.5 flex gap-2">
-                    <span>{rfxLine.uom}</span>
-                    {rfxLine.hsCode && <span className="font-mono">HS {rfxLine.hsCode}</span>}
+                  <div className="flex items-start gap-1.5 flex-wrap">
+                    <span className="font-medium text-gray-900 leading-snug">{rfxLine.description}</span>
+                    {rfxLine.isGateItem && (
+                      <span title="Gate item" className="text-[9px] bg-amber-100 text-amber-700 border border-amber-200 rounded px-1 py-0 font-semibold leading-4">GATE</span>
+                    )}
                   </div>
+                  <div className="text-xs text-gray-400 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                    <span>{rfxLine.uom}</span>
+                    {rfxLine.buyerPartNo && (
+                      <span className="font-mono text-blue-500">{rfxLine.buyerPartNo}</span>
+                    )}
+                    {rfxLine.hsCode && <span className="font-mono">HS {rfxLine.hsCode}</span>}
+                    {rfxLine.moq != null && (
+                      <span className="text-gray-400">MOQ {rfxLine.moq.toLocaleString("en-IN")}</span>
+                    )}
+                  </div>
+                  {rfxLine.targetPrice != null && (
+                    <div className="text-[11px] text-green-600 font-medium mt-0.5">
+                      Target ≤ {rfxLine.targetCurrency ?? "INR"} {rfxLine.targetPrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    </div>
+                  )}
+                  {rfxLine.material && (
+                    <div className="text-[10px] text-gray-400 mt-0.5 leading-tight max-w-[220px] line-clamp-1" title={rfxLine.material}>
+                      {rfxLine.material}
+                    </div>
+                  )}
                 </td>
                 <td className="px-3 py-2 text-right text-xs text-gray-500 font-mono">
                   {rfxLine.quantity.toLocaleString("en-IN")}
@@ -182,26 +228,41 @@ export default function CompareGrid({ rfxLines, vendors, gridData, vendorCoverag
                     cell.normalizedLandedCost !== undefined &&
                     Math.abs(cell.normalizedLandedCost - minCost) < 0.001;
 
+                  const isOverTarget =
+                    cell.state === "QUOTED" &&
+                    rfxLine.targetPrice != null &&
+                    cell.normalizedLandedCost != null &&
+                    cell.normalizedLandedCost > rfxLine.targetPrice;
+
                   if (cell.state === "QUOTED" && cell.normalizedLandedCost !== null && cell.normalizedLandedCost !== undefined) {
                     return (
                       <td
                         key={cell.vendorId}
                         className={cn(
                           "px-3 py-2 text-right grid-cell",
-                          isMin ? "bg-green-50" : ""
+                          isOverTarget ? "bg-red-50" : isMin ? "bg-green-50" : ""
                         )}
                       >
                         <div className="flex items-center justify-end gap-1.5">
                           <ProvenanceHint provenance={cell.provenance} assumptions={cell.assumptions} />
                           <ConfBadge confidence={cell.confidence} />
-                          {isMin && <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />}
+                          {isMin && !isOverTarget && <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />}
+                          {isOverTarget && <AlertCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />}
                         </div>
-                        <div className={cn("font-mono font-semibold", isMin ? "text-green-700" : "text-gray-900")}>
+                        <div className={cn(
+                          "font-mono font-semibold",
+                          isOverTarget ? "text-red-600" : isMin ? "text-green-700" : "text-gray-900"
+                        )}>
                           {fmtCurrency(cell.normalizedLandedCost)}
                         </div>
                         {cell.rawUnitPrice !== null && cell.rawUnitPrice !== undefined && (
                           <div className="text-xs text-gray-400 font-mono">
                             {cell.rawCurrency} {fmt(cell.rawUnitPrice, 2)}/{cell.rawUom}
+                          </div>
+                        )}
+                        {isOverTarget && rfxLine.targetPrice != null && (
+                          <div className="text-[10px] text-red-400 font-mono">
+                            +{fmtCurrency(cell.normalizedLandedCost - rfxLine.targetPrice)} over target
                           </div>
                         )}
                       </td>

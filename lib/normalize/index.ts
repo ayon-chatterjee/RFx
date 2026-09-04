@@ -13,8 +13,14 @@ import { computeTaxSplit } from "./tax";
 import { normaliseToDAP, type IncotermCode } from "./incoterm";
 import { applyDiscounts } from "./discount";
 import { convertWithPackSize } from "./uom";
+import { runGuardrails, worstResult } from "@/lib/guardrails/index";
+import type { PriceCheck } from "@/lib/guardrails/outlier";
 
 const db = new PrismaClient();
+
+// Below this many other vendors quoting the same line, a "peer median" isn't
+// meaningful — two vendors on a line is normal price variance, not a signal.
+const MIN_PEERS_FOR_OUTLIER_CHECK = 2;
 
 export interface NormalisedLine {
   quoteLineId: string;
@@ -81,7 +87,7 @@ export async function normaliseQuote(eventId: string, quoteId: string): Promise<
         rfxLineId: ql.rfxLineId ?? "",
         normalizedLandedCost: null,
         state: ql.state,
-        breakdown: emptyBreakdown(ql.rawCurrency),
+        breakdown: emptyBreakdown(ql.rawCurrency ?? ""),
       });
       continue;
     }
@@ -97,7 +103,7 @@ export async function normaliseQuote(eventId: string, quoteId: string): Promise<
         rfxLineId: rfx.id,
         normalizedLandedCost: null,
         state: "UNRESOLVABLE",
-        breakdown: { ...emptyBreakdown(ql.rawCurrency), unresolvableReasons: ["raw unit price is null"] },
+        breakdown: { ...emptyBreakdown(ql.rawCurrency ?? ""), unresolvableReasons: ["raw unit price is null"] },
       });
       continue;
     }
@@ -128,7 +134,7 @@ export async function normaliseQuote(eventId: string, quoteId: string): Promise<
         rfxLineId: rfx.id,
         normalizedLandedCost: null,
         state: "UNRESOLVABLE",
-        breakdown: { ...emptyBreakdown(ql.rawCurrency), unresolvableReasons },
+        breakdown: { ...emptyBreakdown(ql.rawCurrency ?? ""), unresolvableReasons },
       });
       continue;
     }
@@ -260,6 +266,93 @@ export async function normaliseQuote(eventId: string, quoteId: string): Promise<
   }
 
   return results;
+}
+
+/**
+ * Compares this quote's normalised line costs against the peer median across
+ * all other current quotes for the same event/line, and records OUTLIER
+ * exceptions for anything statistically out of band (outlier.ts: >3x or
+ * <1/3x peer median). Deterministic — the guardrail only sees numbers this
+ * function computed, never raw LLM output.
+ */
+export async function runOutlierCheck(eventId: string, quoteId: string, results: NormalisedLine[]): Promise<void> {
+  const quotedLines = results.filter(r => r.state === "QUOTED" && r.normalizedLandedCost !== null && r.rfxLineId);
+  if (quotedLines.length === 0) return;
+
+  const rfxLineIds = quotedLines.map(r => r.rfxLineId);
+  const peerLines = await db.quoteLine.findMany({
+    where: {
+      rfxLineId: { in: rfxLineIds },
+      state: "QUOTED",
+      normalizedLandedCost: { not: null },
+      quote: { eventId, isCurrent: true, id: { not: quoteId } },
+    },
+    select: { rfxLineId: true, normalizedLandedCost: true },
+  });
+
+  const peersByLine = new Map<string, number[]>();
+  for (const p of peerLines) {
+    if (!p.rfxLineId || p.normalizedLandedCost === null) continue;
+    const arr = peersByLine.get(p.rfxLineId) ?? [];
+    arr.push(p.normalizedLandedCost);
+    peersByLine.set(p.rfxLineId, arr);
+  }
+
+  const quote = await db.quote.findUniqueOrThrow({ where: { id: quoteId }, include: { vendor: true } });
+  const rfxLines = await db.rfxLine.findMany({ where: { id: { in: rfxLineIds } } });
+  const rfxLineById = new Map(rfxLines.map(l => [l.id, l]));
+
+  const outlierChecks: PriceCheck[] = [];
+  for (const line of quotedLines) {
+    const peers = peersByLine.get(line.rfxLineId) ?? [];
+    if (peers.length < MIN_PEERS_FOR_OUTLIER_CHECK) continue;
+    const peerMedian = median(peers);
+    if (peerMedian <= 0) continue;
+    const price = line.normalizedLandedCost!;
+    outlierChecks.push({
+      lineNo: rfxLineById.get(line.rfxLineId)?.lineNo ?? 0,
+      vendorId: quote.vendorId,
+      price,
+      peerMedian,
+      ratio: price / peerMedian,
+    });
+  }
+
+  if (outlierChecks.length === 0) return;
+
+  const guardResults = await runGuardrails("normalize", {
+    stage: "normalize",
+    eventId,
+    metadata: { outlierChecks },
+  });
+
+  if (worstResult(guardResults) !== "flag") return;
+
+  const flagged = guardResults.flatMap(r => (r.details?.flagged as PriceCheck[] | undefined) ?? []);
+  for (const f of flagged) {
+    const line = quotedLines.find(l => rfxLineById.get(l.rfxLineId)?.lineNo === f.lineNo);
+    const rupeeImpact = Math.abs(f.price - f.peerMedian);
+    const uncertainty = Math.min(1, Math.abs(f.ratio - 1) / 2);
+    await db.exception.create({
+      data: {
+        eventId,
+        quoteLineId: line?.quoteLineId ?? null,
+        rfxLineId: line?.rfxLineId ?? null,
+        type: "OUTLIER",
+        reason: `${quote.vendor.name}'s price on line ${f.lineNo} is ${f.ratio.toFixed(2)}x the peer median (₹${f.peerMedian.toFixed(2)}) — verify before relying on it.`,
+        rupeeImpact,
+        uncertainty,
+        priority: rupeeImpact * uncertainty,
+        status: "OPEN",
+      },
+    });
+  }
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
 }
 
 function emptyBreakdown(currency: string): LineBreakdown {

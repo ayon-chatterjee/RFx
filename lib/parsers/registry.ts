@@ -7,6 +7,8 @@ export interface ParserContext {
   storagePath: string;
   // Raw content buffer or string depending on type
   content: Buffer | string;
+  // Threads token spend into the per-event cost-cap guardrail (lib/guardrails/costCap.ts)
+  eventId?: string;
   // Additional context passed to the parser
   rfxLines?: Array<{
     id: string;

@@ -32,12 +32,27 @@ interface GroundTruth {
 }
 
 let gt: GroundTruth;
+let qtyByLineNo: Map<number, number>;
 
 const TOLERANCE = 0.005; // ±0.5%
 
 beforeAll(() => {
   gt = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "ground_truth.json"), "utf8"));
+  const inbox = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, "inbox.json"), "utf8"));
+  qtyByLineNo = new Map(
+    (inbox.rfxLines as Array<{ lineNo: number; qty: number }>).map(l => [l.lineNo, l.qty])
+  );
 });
+
+// meta.freight is this vendor's total freight divided across the lines they
+// quote (see generate-dataset.ts vendorMeta) — computeLandedCost() further
+// divides that per-line share by the line's own quantity to get true
+// per-unit freight. Mirror that exact step here or these E2E checks drift
+// from ground truth the moment freight allocation changes.
+function perUnitFreight(freightShare: number, lineNo: number): number {
+  const qty = qtyByLineNo.get(lineNo) ?? 1;
+  return qty > 0 ? freightShare / qty : 0;
+}
 
 // ── FX conversion ─────────────────────────────────────────────────────────
 
@@ -218,7 +233,7 @@ describe("End-to-end normalisation accuracy", () => {
       const { finalPrice } = applyDiscounts(priceInr, `rfx-${gl.rfxLineNo}`, gl.rfxLineNo, [{
         id: "d1", type: "PERCENTAGE", value: meta.discountRate * 100, scope: JSON.stringify({ isBasket: true })
       }]);
-      const incotermResult = normaliseToDAP(finalPrice, "EXW", meta.freight, 0, "IN");
+      const incotermResult = normaliseToDAP(finalPrice, "EXW", perUnitFreight(meta.freight, gl.rfxLineNo), 0, "IN");
       const taxSplit = computeTaxSplit(incotermResult.cifEquivalent, null, "IN", true);
       const computed = taxSplit.comparisonBasis;
 
@@ -230,7 +245,7 @@ describe("End-to-end normalisation accuracy", () => {
     expect(accuracy).toBeGreaterThanOrEqual(0.95);
   });
 
-  it("V4 (CNY, FOB, 5% basket discount): FX applied, ±0.5% vs ground truth", () => {
+  it("V4 (USD, FOB, 5% basket discount): FX applied, ±0.5% vs ground truth", () => {
     const meta = gt.meta.v4;
     const v4Lines = gt.lines.filter(l => l.vendorId === "v4" && l.state === "QUOTED" && l.landed_inr !== null);
 
@@ -238,11 +253,11 @@ describe("End-to-end normalisation accuracy", () => {
     for (const gl of v4Lines) {
       if (gl.rawPrice === null || gl.landed_inr === null) continue;
 
-      const fxResult = applyFx(gl.rawPrice, "CNY", null, null);
+      const fxResult = applyFx(gl.rawPrice, "USD", null, null);
       const { finalPrice } = applyDiscounts(fxResult.inrValue, `rfx-${gl.rfxLineNo}`, gl.rfxLineNo, [{
         id: "d1", type: "PERCENTAGE", value: meta.discountRate * 100, scope: JSON.stringify({ isBasket: true })
       }]);
-      const incotermResult = normaliseToDAP(finalPrice, "FOB", meta.freight, 0, "CN");
+      const incotermResult = normaliseToDAP(finalPrice, "FOB", perUnitFreight(meta.freight, gl.rfxLineNo), 0, "CN");
       const taxSplit = computeTaxSplit(incotermResult.cifEquivalent, null, "CN", true);
       const computed = taxSplit.comparisonBasis;
 
@@ -254,6 +269,13 @@ describe("End-to-end normalisation accuracy", () => {
     expect(accuracy).toBeGreaterThanOrEqual(0.90); // slightly more lenient due to freight allocation
   });
 
+  // Epsilon quotes lines 8 and 9 in a non-canonical pack unit (box of 50 /
+  // 100 pieces) — the raw price must be divided by pack size before FX,
+  // mirroring generate-dataset.ts's V5_PACK_SIZE. Line 26 (per carton, no
+  // stated size) is UNRESOLVABLE, not QUOTED, so it's excluded by the filter
+  // below rather than needing a tolerance check at all.
+  const V5_PACK_SIZE: Record<number, number> = { 8: 50, 9: 100 };
+
   it("V5 (EUR, CIF): no freight added, FX applied, ±0.5% vs ground truth", () => {
     const v5Lines = gt.lines.filter(l => l.vendorId === "v5" && l.state === "QUOTED" && l.landed_inr !== null);
 
@@ -261,7 +283,10 @@ describe("End-to-end normalisation accuracy", () => {
     for (const gl of v5Lines) {
       if (gl.rawPrice === null || gl.landed_inr === null) continue;
 
-      const fxResult = applyFx(gl.rawPrice, "EUR", null, null);
+      const packSize = V5_PACK_SIZE[gl.rfxLineNo] ?? 1;
+      const perUnitPrice = gl.rawPrice / packSize;
+
+      const fxResult = applyFx(perUnitPrice, "EUR", null, null);
       const incotermResult = normaliseToDAP(fxResult.inrValue, "CIF", 0, 0, "DE");
       const taxSplit = computeTaxSplit(incotermResult.cifEquivalent, null, "DE", true);
       const computed = taxSplit.comparisonBasis;
@@ -272,6 +297,12 @@ describe("End-to-end normalisation accuracy", () => {
 
     const accuracy = correct / v5Lines.length;
     expect(accuracy).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it("V5 line 26 (per carton, no stated size): UNRESOLVABLE, never guessed", () => {
+    const line26 = gt.lines.find(l => l.vendorId === "v5" && l.rfxLineNo === 26);
+    expect(line26?.state).toBe("UNRESOLVABLE");
+    expect(line26?.landed_inr).toBeNull();
   });
 });
 

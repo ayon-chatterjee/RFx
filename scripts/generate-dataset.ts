@@ -77,7 +77,7 @@ const VENDORS = [
     email: "sales@gammamaterials.com", threadToken: "thrd_gamma_001",
   },
   {
-    id: "v4", name: "Delta Export Co.", country: "CN", currency: "CNY",
+    id: "v4", name: "Delta Export Co.", country: "CN", currency: "USD",
     email: "export@delta-cn.com", threadToken: "thrd_delta_001",
   },
   {
@@ -90,18 +90,36 @@ const VENDORS = [
 // null = vendor does not quote this line
 // Unit prices are realistic for packaging materials
 
+// FX rates used in normalisation (pinned) — USD_INR matches lib/normalize/fx.ts's
+// FIXTURE_FX_RATES exactly, so ground truth and the real normalisation engine agree.
+const FX = { CNY_INR: 11.48, EUR_INR: 90.35, USD_INR: 83.42 };
+
+// Delta quotes in USD (authentic — Chinese exporters routinely invoice USD, not
+// RMB). Reference CNY-scale numbers kept for readability; converted to USD at
+// generation time so relative competitiveness against other vendors is preserved
+// (not just relabelled — a real currency, real rate, real conversion).
+const V4_CNY_REFERENCE: (number | null)[] =
+  [3.8, 3.1, null, 14.5, null, 8.5, 0.72, null, null, 1.8, null, null, 17.5, 11.8, null, null, 2.4, 0.075, null, null, 5.9, 3.1, null, null, 2.6, null, null, null, null, null];
+const cnyToUsd = (p: number) => Math.round(p * (FX.CNY_INR / FX.USD_INR) * 100) / 100;
+
 const PRICES: Record<string, (number | null)[]> = {
   v1: [45, 38, 520, 180, 95, 110, 8.5, 14, 42, 22, 480, 0.18, 210, 145, 85, 0.12, 28, 0.9, 850, 6.2, 72, 38, 18, 0.22, 32, 2.8, 95, 48, 2.1, 0.08],
-  v2: [42, 35, 495, 175, null, 105, 8.2, 13.5, null, 21, 460, 0.17, 205, null, 82, 0.11, 26, 0.85, null, 5.8, 68, 36, 17, 0.21, 30, 2.6, 92, 45, 2.0, 0.07],
+  // line 19 (index 18) quoted so Beta covers exactly 27/30 lines
+  v2: [42, 35, 495, 175, null, 105, 8.2, 13.5, null, 21, 460, 0.17, 205, null, 82, 0.11, 26, 0.85, 27, 5.8, 68, 36, 17, 0.21, 30, 2.6, 92, 45, 2.0, 0.07],
   v3: [47, null, 530, 182, 98, 112, null, 15, 44, 23, 490, null, 215, 148, 87, 0.13, 29, 0.92, 880, 6.4, 74, null, 19, 0.23, 33, 2.9, 98, null, 2.2, null],
-  // Delta prices in CNY (approx 11.5 INR/CNY)
-  v4: [3.8, 3.1, null, 14.5, null, 8.5, 0.72, null, null, 1.8, null, null, 17.5, 11.8, null, null, 2.4, 0.075, null, null, 5.9, 3.1, null, null, 2.6, null, null, null, null, null],
-  // Epsilon prices in EUR (approx 90 INR/EUR)
-  v5: [null, null, 5.8, 2.1, 1.15, 1.28, null, 0.18, 0.52, null, 6.2, null, null, null, 1.0, null, null, null, 10.5, 0.075, null, null, null, null, null, null, 1.15, 0.58, null, null],
+  v4: V4_CNY_REFERENCE.map(p => p === null ? null : cnyToUsd(p)),
+  // Epsilon prices in EUR (approx 90 INR/EUR). Lines 8 and 9 are raw
+  // vendor-stated prices in NON-canonical units (box of 50 / 100 pieces) —
+  // normalisation must divide by pack size, not just apply the number as-is.
+  // Line 26 is quoted per carton with no stated carton size: UNRESOLVABLE.
+  v5: [null, null, 5.8, 2.1, 1.15, 1.28, null, 9.00, 52.00, null, 6.2, null, null, null, 1.0, null, null, null, 10.5, 0.075, null, null, null, null, null, 1.15, 1.15, 0.58, null, null],
 };
 
-// FX rates used in normalisation (pinned)
-const FX = { CNY_INR: 11.48, EUR_INR: 90.35 };
+// Pack size required to convert Epsilon's stated price to the RFx's canonical
+// per-unit UoM. Line 26 is deliberately absent — the vendor never states a
+// carton size, so it cannot be resolved and must not be guessed.
+const V5_PACK_SIZE: Record<number, number> = { 8: 50, 9: 100 };
+const V5_UNRESOLVABLE_LINES = new Set([26]);
 
 // Discounts per vendor
 const DISCOUNTS: Record<string, { type: string; value: number; scope: string }[]> = {
@@ -154,7 +172,7 @@ messages.push({
   from: "quotes@alpha-packaging.in",
   to: "buyer@aerchain.com",
   subject: `Re: RFQ for Packaging Materials – Reply Token thrd_alpha_001`,
-  body: `Dear Buyer,\n\nThank you for the RFQ. Please find our quote attached as Excel.\n\nWe quote a 3% basket discount on all items.\nFreight: ₹5,000 flat.\nValidity: 30 days.\nLead time: 7 working days.\n\nRegards,\nAlpha Packaging`,
+  body: `Dear Buyer,\n\nThank you for the RFQ. Please find our quote attached as Excel.\n\nWe quote a 3% basket discount on all items.\nFreight: ₹5,000 flat.\nValidity: 30 days.\nLead time: 7 working days.\n\nRegarding your questionnaire: we hold ISO 9001:2015 certification (Cert No. IN-ISO-44821), our on-time delivery rate over the last 12 months has been 96%, and we hold valid BIS certification for all relevant packaging products. We can provide samples within 5 working days.\n\nRegards,\nAlpha Packaging`,
   receivedAt: daysAfter(2),
   threadToken: "thrd_alpha_001",
   attachments: [{
@@ -189,7 +207,7 @@ messages.push({
   from: "procurement@betasupplies.co.in",
   to: "buyer@aerchain.com",
   subject: `Quotation – Beta Supplies – thrd_beta_001`,
-  body: `Dear Team,\n\nKindly find attached our quotation.\n\nNote: 2% discount applicable on lines 1-10 per the footnote in the PDF.\nFreight: ₹4,500.\nGST additional at 18%.\n\nBest,\nBeta Supplies`,
+  body: `Dear Team,\n\nKindly find attached our quotation.\n\nNote: 2% discount applicable on lines 1-10 per the footnote in the PDF.\nFreight: ₹4,500.\nGST additional at 18%.\n\nOn your compliance questions: Yes, we are ISO 9001:2015 certified. Our OTD performance last year was 91%. We hold BIS certification for the relevant categories. Samples available on request within the standard lead time.\n\nBest,\nBeta Supplies`,
   receivedAt: daysAfter(3),
   threadToken: "thrd_beta_001",
   attachments: [{
@@ -206,7 +224,7 @@ messages.push({
   from: "sales@gammamaterials.com",
   to: "buyer@aerchain.com",
   subject: `Gamma Materials – Quotation for Packaging – thrd_gamma_001`,
-  body: `Hi,\n\nAttached is our quote in Word format.\nLine 7 (Poly Mailer) and line 22 (VCI Bag) – we do not manufacture these.\nLine 23 price is ₹19 per sheet.\n\nNo freight charge – ex-works Mumbai.\nPayment: 30 days credit.\n\nThanks,\nGamma Materials`,
+  body: `Hi,\n\nAttached is our quote in Word format.\nLine 7 (Poly Mailer) and line 22 (VCI Bag) – we do not manufacture these.\nLine 23 price is ₹19 per sheet.\n\nNo freight charge – ex-works Mumbai.\nPayment: 30 days credit.\n\nRe: your questionnaire — our ISO 9001 certification renewal is currently in progress with the certifying body; we expect this to complete within the quarter. Our on-time delivery rate has been approximately 94%. We do hold BIS certification for these product categories.\n\nThanks,\nGamma Materials`,
   receivedAt: daysAfter(5),
   threadToken: "thrd_gamma_001",
   attachments: [{
@@ -223,13 +241,13 @@ messages.push({
   from: "export@delta-cn.com",
   to: "buyer@aerchain.com",
   subject: `Delta Export – Rate Card – thrd_delta_001`,
-  body: `Dear,\n\nPlease see attached our rate card photo.\nAll prices are in CNY. FOB Shanghai.\n5% discount on total order value.\nMinimum order: CNY 50,000.\n\nDelta Export Co.\nShanghai`,
+  body: `Dear,\n\nPlease see attached our rate card photo.\nAll prices are in USD. FOB Shanghai.\n5% discount on total order value.\nMinimum order: USD 600.\n\nQuestionnaire: Yes, we are ISO 9001 certified. We maintain high standards across our operations. BIS certification is not applicable to us as an overseas exporter.\n\nDelta Export Co.\nShanghai`,
   receivedAt: daysAfter(6),
   threadToken: "thrd_delta_001",
   attachments: [{
     filename: "Delta_RateCard.jpg",
     mimeType: "image/jpeg",
-    description: "Photograph of printed rate card: 14 lines quoted in CNY; line 4 price unclear (image angled); line 3 and 5 not present; some text partially cut off at right edge",
+    description: "Photograph of printed rate card: prices quoted in USD, FOB Shanghai; line 4 price unclear (image angled); line 2's price is annotated with a stray ¥ symbol instead of $ — genuinely ambiguous currency for that one line; line 3 and 5 not present; some text partially cut off at right edge",
     content: "MOCK_IMAGE_CONTENT",
   }],
 });
@@ -374,17 +392,33 @@ function buildGammaDocxContent(): string {
   });
 }
 
+// Epsilon states the price exactly as it appears on their price list — lines
+// 8 and 9 in a non-canonical pack unit, line 26 per carton with no size
+// given. Normalisation (not this generator) is responsible for dividing by
+// pack size, or abstaining when it can't.
+function epsilonLineDescriptor(lineNo: number, rawPrice: number): { uom: string; snippet: string } {
+  if (lineNo === 8) return { uom: "box of 50", snippet: `EUR ${rawPrice.toFixed(2)} per box of 50` };
+  if (lineNo === 9) return { uom: "100 pieces", snippet: `EUR ${rawPrice.toFixed(2)} per 100 pieces` };
+  if (V5_UNRESOLVABLE_LINES.has(lineNo)) return { uom: "carton", snippet: `EUR ${rawPrice.toFixed(2)} per carton` };
+  const l = RFX_LINES.find(r => r.lineNo === lineNo)!;
+  return { uom: l.uom, snippet: `EUR ${rawPrice.toFixed(2)} per ${l.uom}` };
+}
+
 function buildEpsilonProseFixture(): string {
   const quotedLines = RFX_LINES.filter((_, i) => PRICES.v5[i] !== null);
-  const lines = quotedLines.map(l => ({
-    line_no: String(l.lineNo),
-    description: l.description,
-    unit_price: PRICES.v5[l.lineNo - 1],
-    uom: l.uom,
-    currency: "EUR",
-    state: "QUOTED",
-    snippet: `Line ${l.lineNo}: ${l.description} — EUR ${PRICES.v5[l.lineNo - 1]!.toFixed(2)} per ${l.uom}`,
-  }));
+  const lines = quotedLines.map(l => {
+    const rawPrice = PRICES.v5[l.lineNo - 1]!;
+    const { uom, snippet } = epsilonLineDescriptor(l.lineNo, rawPrice);
+    return {
+      line_no: String(l.lineNo),
+      description: l.description,
+      unit_price: rawPrice,
+      uom,
+      currency: "EUR",
+      state: "QUOTED",
+      snippet: `Line ${l.lineNo}: ${l.description} — ${snippet}`,
+    };
+  });
   return JSON.stringify({
     type: "PROSE_FIXTURE",
     currency: "EUR",
@@ -397,9 +431,11 @@ function buildEpsilonProseFixture(): string {
 
 function buildEpsilonProseBody(): string {
   const quotedLines = RFX_LINES.filter((_, i) => PRICES.v5[i] !== null);
+  const notQuotedLines = RFX_LINES.filter((_, i) => PRICES.v5[i] === null);
   const lineItems = quotedLines.map(l => {
-    const p = PRICES.v5[l.lineNo - 1]!;
-    return `  - Line ${l.lineNo}: ${l.description} — EUR ${p.toFixed(2)} per ${l.uom}`;
+    const rawPrice = PRICES.v5[l.lineNo - 1]!;
+    const { snippet } = epsilonLineDescriptor(l.lineNo, rawPrice);
+    return `  - Line ${l.lineNo}: ${l.description} — ${snippet}`;
   }).join("\n");
 
   return `Dear Procurement Team,
@@ -416,8 +452,12 @@ Notes:
 - Payment: 30 days net from bill of lading
 - Freight included in price (CIF Mumbai)
 - Minimum order value: EUR 2,000
+- Line 8 sold in boxes of 50, line 9 sold in lots of 100 pieces — pricing above is per box / per lot, not per individual piece
+- Line 26 (Inflatable Air Cushion) is sold per carton; contact us for carton contents before ordering
 
-Items not quoted: Lines 1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 29, 30 – outside our product range.
+Items not quoted: Lines ${notQuotedLines.map(l => l.lineNo).join(", ")} – outside our product range.
+
+Regarding your compliance questionnaire: we are ISO 9001:2015 certified. Our on-time delivery rate over the past year has been 98%. BIS certification is not applicable for EU-origin imports under the current exemption — please advise if further documentation is required on your end. Samples can be arranged within 5 working days.
 
 Please do not hesitate to contact us.
 
@@ -434,31 +474,39 @@ function computeLandedCost(
   country: string,
   hsCode: string,
   incoterm: string,
-  freightShare: number,
+  freightShare: number, // total freight allocated to this line (not per-unit)
   discountRate: number,
+  qty: number,           // line quantity — converts line freight to per-unit
+  packSize: number | null = null, // divides rawPrice down to the RFx's canonical per-unit price
 ): number | null {
   if (rawPrice === null) return null;
 
-  let inr = rawPrice;
-  if (currency === "CNY") inr = rawPrice * FX.CNY_INR;
-  else if (currency === "EUR") inr = rawPrice * FX.EUR_INR;
+  const perUnitPrice = packSize && packSize > 0 ? rawPrice / packSize : rawPrice;
+
+  let inr = perUnitPrice;
+  if (currency === "CNY") inr = perUnitPrice * FX.CNY_INR;
+  else if (currency === "EUR") inr = perUnitPrice * FX.EUR_INR;
+  else if (currency === "USD") inr = perUnitPrice * FX.USD_INR;
 
   // Apply line discount
   inr = inr * (1 - discountRate);
+
+  // Per-unit freight share
+  const freightPerUnit = qty > 0 ? freightShare / qty : 0;
 
   // Overseas: BCD 10% + SWS (10% of BCD) + clearing 1% — all non-creditable
   // Mirrors the normalisation engine's computeTaxSplit() exactly
   let dutyAndFreight = 0;
   if (country !== "IN") {
-    const cifValue = incoterm === "FOB" ? inr + freightShare : inr;
+    const cifValue = incoterm === "FOB" ? inr + freightPerUnit : inr;
     const bcd = cifValue * 0.10;
     const sws = bcd * 0.10;
     const clearing = cifValue * 0.01;
     dutyAndFreight = bcd + sws + clearing;
-    if (incoterm === "FOB") dutyAndFreight += freightShare;
+    if (incoterm === "FOB") dutyAndFreight += freightPerUnit;
   } else {
     // Domestic: freight is non-creditable; GST is creditable → excluded
-    dutyAndFreight = freightShare;
+    dutyAndFreight = freightPerUnit;
   }
 
   return inr + dutyAndFreight;
@@ -482,7 +530,7 @@ const vendorMeta: Record<string, { country: string; currency: string; incoterm: 
   v1: { country: "IN", currency: "INR", incoterm: "EXW", freight: 5000 / 30, discountRate: 0.03 },
   v2: { country: "IN", currency: "INR", incoterm: "EXW", freight: 4500 / 28, discountRate: 0 },
   v3: { country: "IN", currency: "INR", incoterm: "EXW", freight: 0, discountRate: 0 },
-  v4: { country: "CN", currency: "CNY", incoterm: "FOB", freight: 120 / 14, discountRate: 0.05 },
+  v4: { country: "CN", currency: "USD", incoterm: "FOB", freight: 120 / 14, discountRate: 0.05 },
   v5: { country: "DE", currency: "EUR", incoterm: "CIF", freight: 0, discountRate: 0 }, // CIF included
 };
 
@@ -502,6 +550,8 @@ for (const vendor of VENDORS) {
     let effectivePrice = rawPrice;
     if (vendor.id === "v1" && line.lineNo === 1) effectivePrice = 43;
 
+    const packSize = vendor.id === "v5" ? V5_PACK_SIZE[line.lineNo] ?? null : null;
+
     const landed = computeLandedCost(
       effectivePrice,
       meta.currency,
@@ -510,6 +560,8 @@ for (const vendor of VENDORS) {
       meta.incoterm,
       meta.freight,
       discountRate,
+      line.qty,
+      packSize,
     );
 
     // Handle special states
@@ -517,6 +569,11 @@ for (const vendor of VENDORS) {
     if (effectivePrice === null) state = "NOT_QUOTED";
     if (vendor.id === "v3" && [7, 22].includes(line.lineNo)) state = "NO_BID";
     if (vendor.id === "v4" && line.lineNo === 4) state = "ILLEGIBLE"; // blurry in image
+    // Quoted per carton with no stated carton size — cannot be resolved to a
+    // per-unit price, so it must be flagged rather than silently computed.
+    if (vendor.id === "v5" && V5_UNRESOLVABLE_LINES.has(line.lineNo)) state = "UNRESOLVABLE";
+
+    const fxRateForCurrency: Record<string, number> = { CNY: FX.CNY_INR, EUR: FX.EUR_INR, USD: FX.USD_INR };
 
     groundTruth.push({
       rfxLineNo: line.lineNo,
@@ -526,7 +583,7 @@ for (const vendor of VENDORS) {
       incoterm: meta.incoterm,
       state,
       landed_inr: state === "QUOTED" ? landed : null,
-      fxRate: meta.currency !== "INR" ? (meta.currency === "CNY" ? FX.CNY_INR : FX.EUR_INR) : undefined,
+      fxRate: meta.currency !== "INR" ? fxRateForCurrency[meta.currency] : undefined,
       fxRateCurrency: meta.currency !== "INR" ? meta.currency : undefined,
     });
   }

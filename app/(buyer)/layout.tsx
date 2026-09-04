@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Package, Home } from "lucide-react";
+import { Package, Home, FlaskConical } from "lucide-react";
 
 export default function BuyerLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +14,10 @@ export default function BuyerLayout({ children }: { children: React.ReactNode })
           <Link href="/events" className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
             <Home className="h-4 w-4" />
             Events
+          </Link>
+          <Link href="/eval" className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
+            <FlaskConical className="h-4 w-4" />
+            Test your own dataset
           </Link>
         </div>
       </header>

@@ -46,7 +46,9 @@ export interface InboxMessage {
 export function readInbox(): InboxMessage[] {
   if (!fs.existsSync(INBOX_FILE)) return [];
   try {
-    return JSON.parse(fs.readFileSync(INBOX_FILE, "utf-8")) as InboxMessage[];
+    const raw = JSON.parse(fs.readFileSync(INBOX_FILE, "utf-8"));
+    // inbox.json may be a plain array OR { messages: [...], ... }
+    return Array.isArray(raw) ? raw : (raw.messages ?? []);
   } catch {
     return [];
   }

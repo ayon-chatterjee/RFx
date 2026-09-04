@@ -25,6 +25,7 @@ model RfxEvent {
   questionnaire      Questionnaire?
   dispatches         Dispatch[]
   inboundMessages    InboundMessage[]
+  outboundMessages   OutboundMessage[]
   quotes             Quote[]
   exceptions         Exception[]
   analyses           Analysis[]
@@ -37,13 +38,40 @@ model RfxLine {
   eventId          String
   lineNo           Int
   description      String
-  specAttributes   String    @default("{}") // JSON
+  specAttributes   String    @default("{}") // JSON: any extra k/v attributes
   quantity         Float
   uom              String
   packSize         Float?
   hsCode           String?
   deliveryLocation String?
   weightPerUnit    Float?    // kg
+
+  // ── Identification ──────────────────────────────────────
+  buyerPartNo      String?   // buyer's internal SKU / part number
+  mfgPartNo        String?   // manufacturer part number
+  drawingRef       String?   // drawing or spec-doc reference
+
+  // ── Technical specification ─────────────────────────────
+  dimensions       String?   // JSON: { l?, w?, h?, diameter?, unit }
+  material         String?   // free-text material / grade description
+  standards        String    @default("[]") // JSON: string[] — applicable standards
+  certifications   String    @default("[]") // JSON: string[] — required certifications
+  color            String?
+  brandPreference  String    @default("ANY") // ANY | APPROVED_LIST | EXACT_MAKE
+  approvedBrands   String    @default("[]")  // JSON: string[]
+
+  // ── Commercial terms (per line) ─────────────────────────
+  moq              Float?    // minimum order quantity (in UoM)
+  packUom          String?   // packing unit description  e.g. "box of 1000"
+  targetPrice      Float?    // buyer's budget ceiling — NOT sent to vendor
+  targetCurrency   String?   // currency for targetPrice (defaults to event currency)
+  priceValidityDays Int?     // required price validity in days
+  sampleRequired   Boolean   @default(false)
+
+  // ── Evaluation ──────────────────────────────────────────
+  substitutionAllowed Boolean @default(true)  // may vendor offer equivalent?
+  isGateItem          Boolean @default(false)  // must-have; gaps block award
+  evaluationWeight    Float?                   // 0-100 weight in scoring rubric
 
   event            RfxEvent  @relation(fields: [eventId], references: [id], onDelete: Cascade)
   quoteLines       QuoteLine[]
@@ -71,9 +99,10 @@ model Vendor {
   incoterm      String?
   gstin         String?
 
-  dispatches    Dispatch[]
-  inboundMessages InboundMessage[]
-  quotes        Quote[]
+  dispatches       Dispatch[]
+  inboundMessages  InboundMessage[]
+  outboundMessages OutboundMessage[]
+  quotes           Quote[]
 }
 
 model Dispatch {
@@ -159,6 +188,7 @@ model QuoteLine {
   rawUnitPrice         Float?
   rawUom               String?
   rawCurrency          String?
+  vendorLineRef        String?   // vendor's own line/row number, as stated on the quote — used by lib/match/lineMatcher.ts
   // QUOTED | NOT_QUOTED | NO_BID | ILLEGIBLE | CONFLICTED | UNRESOLVABLE
   state                String    @default("QUOTED")
   normalizedLandedCost Float?    // INR, net recoverable tax
@@ -253,6 +283,20 @@ model AwardDecision {
   event             RfxEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
 }
 
+model OutboundMessage {
+  id          String   @id @default(cuid())
+  eventId     String
+  vendorId    String
+  threadToken String?
+  to          String
+  subject     String
+  body        String
+  sentAt      DateTime @default(now())
+
+  event       RfxEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  vendor      Vendor   @relation(fields: [vendorId], references: [id])
+}
+
 model AuditEvent {
   id        String   @id @default(cuid())
   eventId   String?
@@ -262,4 +306,17 @@ model AuditEvent {
   createdAt DateTime @default(now())
 
   event     RfxEvent? @relation(fields: [eventId], references: [id])
+}
+
+// Bring-your-own-dataset eval jobs — a buyer (or anyone testing this system)
+// uploads their own vendor quote files + optional ground truth and gets a
+// scorecard, without touching the main RfxEvent tables.
+model EvalJob {
+  id          String    @id @default(cuid())
+  status      String    @default("PENDING") // PENDING | RUNNING | COMPLETE | FAILED
+  fileCount   Int       @default(0)
+  scorecard   String?   // JSON — per-file extraction result + ground-truth comparison
+  error       String?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
 }

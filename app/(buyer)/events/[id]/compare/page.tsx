@@ -37,7 +37,7 @@ export default async function ComparePage({
   const gridData = rfxLines.map(line => {
     const cells = vendors.map(vendor => {
       const quote = quoteByVendor[vendor.id];
-      if (!quote) return { state: "NOT_DISPATCHED" as const, vendorId: vendor.id };
+      if (!quote) return { state: "AWAITING" as const, vendorId: vendor.id };
       const ql = quote.lines.find(l => l.rfxLineId === line.id);
       if (!ql) return { state: "NOT_QUOTED" as const, vendorId: vendor.id, quoteId: quote.id };
       return {
@@ -90,12 +90,19 @@ export default async function ComparePage({
       />
       <CompareGrid
         rfxLines={rfxLines.map(l => ({
-          id: l.id,
-          lineNo: l.lineNo,
-          description: l.description,
-          uom: l.uom,
-          quantity: l.quantity,
-          hsCode: l.hsCode ?? undefined,
+          id:             l.id,
+          lineNo:         l.lineNo,
+          description:    l.description,
+          uom:            l.uom,
+          quantity:       l.quantity,
+          hsCode:         l.hsCode ?? undefined,
+          buyerPartNo:    l.buyerPartNo ?? null,
+          moq:            l.moq ?? null,
+          targetPrice:    l.targetPrice ?? null,
+          targetCurrency: l.targetCurrency ?? null,
+          isGateItem:     l.isGateItem,
+          sampleRequired: l.sampleRequired,
+          material:       l.material ?? null,
         }))}
         vendors={vendors.map(v => ({
           id: v.id,
