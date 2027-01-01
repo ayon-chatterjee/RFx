@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RFx Copilot
 
-## Getting Started
+Helps a buyer go from "I need this" to a fair supplier choice. It reads quotes in any format, puts them on the same basis and explains the result.
 
-First, run the development server:
+## What it does
+
+1. The buyer describes what they need, and it drafts the line items and supplier questions
+2. Suppliers reply by Excel, PDF, Word, photo or email, and it reads each one
+3. It converts currency, tax, delivery terms and pack sizes so prices can be compared
+4. The buyer asks questions in plain English, then awards the order with a written reason
+
+## The main design choice: AI never does the maths
+
+AI reads documents, works out what a question is asking and explains the answer. Normal code calculates every number. If a price is unreadable, the app says so and never guesses.
+
+[DECISIONS.md](DECISIONS.md) explains this choice, the bugs that real files exposed and what was left out.
+
+## Run it
+
+You need Node.js 20 or newer and an AI key. Groq is the default, and Gemini or OpenRouter also work.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env      # add your AI key here
+npm run db:push
+npm run demo:seed
+npm run dev               # opens on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the 120 tests, which need no key or internet:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run test:gates
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Good to know
 
-## Learn More
+It is a prototype with sample suppliers. It doesn't send real emails, and there is no hosted version. [AI Procurement Analyst](https://github.com/ayon-chatterjee/ai-procurement-analyst) is the newer, more complete take on this idea.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with Next.js, TypeScript, Prisma and SQLite, using Claude Code.
