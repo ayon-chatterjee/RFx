@@ -1,7 +1,8 @@
 import type { Parser, ParserContext } from "./registry";
 import type { ExtractedQuote, ExtractedQuoteLine } from "@/lib/extract/schemas";
 import { parseLocaleNumber, numericConfidence } from "@/lib/extract/confidence";
-import XLSX from "xlsx";
+import { ExtractorError } from "@/lib/errors";
+import * as XLSX from "xlsx";
 
 const PARSER_VERSION = "xlsx-v1";
 
@@ -10,48 +11,88 @@ const TOTAL_ROW_SIGNALS = ["total", "sub-total", "subtotal", "grand total", "sum
 // Columns that signal a no-bid on a specific line
 const NO_BID_SIGNALS = ["n/a", "na", "nil", "not quoting", "no bid", "-"];
 
+// Guards against zip-bomb-style .xlsx files (small compressed size, huge decompressed content)
+// and pathologically large row counts that would otherwise be read in full into memory.
+const MAX_BYTES = parseInt(process.env.XLSX_MAX_BYTES ?? String(50 * 1024 * 1024), 10);
+const MAX_ROWS = parseInt(process.env.XLSX_MAX_ROWS ?? "5000", 10);
+
 export const xlsxParser: Parser = {
   id: "xlsx",
   supportedMimeTypes: [
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",
+    "text/csv",
   ],
 
   canHandle(ctx: ParserContext): boolean {
     return (
       this.supportedMimeTypes.includes(ctx.mimeType) ||
       ctx.filename.endsWith(".xlsx") ||
-      ctx.filename.endsWith(".xls")
+      ctx.filename.endsWith(".xls") ||
+      ctx.filename.endsWith(".csv")
     );
   },
 
   async parse(ctx: ParserContext): Promise<ExtractedQuote> {
-    // Support both real Excel buffers and our JSON fixture stubs
+    // Support both real Excel/CSV buffers and our JSON fixture stubs
     const content = typeof ctx.content === "string" ? ctx.content : ctx.content.toString("utf8");
 
-    // Fixture mode: content is JSON describing the spreadsheet
+    // Fixture mode: content is JSON describing the spreadsheet — isolated parser unit tests only.
     if (content.startsWith("{") || content.startsWith("[")) {
       return parseFixture(ctx, JSON.parse(content));
     }
 
-    // Real Excel parsing
-    const wb = XLSX.read(ctx.content as Buffer, {
-      type: "buffer",
-      cellDates: true,
-      // Show hidden rows/columns
-      sheetStubs: true,
-    });
+    if (!Buffer.isBuffer(ctx.content)) {
+      throw new ExtractorError("Excel/CSV content must be a Buffer for real parsing");
+    }
+    if (ctx.content.length === 0) {
+      throw new ExtractorError("Empty spreadsheet file (0 bytes)");
+    }
+    if (ctx.content.length > MAX_BYTES) {
+      throw new ExtractorError(
+        `File too large: ${ctx.content.length} bytes exceeds ${MAX_BYTES}-byte limit (rejected before decompression)`
+      );
+    }
+
+    // Real Excel/CSV parsing
+    let wb: XLSX.WorkBook;
+    try {
+      wb = XLSX.read(ctx.content, {
+        type: "buffer",
+        cellDates: true,
+        // Show hidden rows/columns
+        sheetStubs: true,
+        // Required for SheetJS to populate ws['!rows'][i].hidden on read —
+        // without this flag hidden-row metadata is silently dropped even
+        // though it's present in the underlying XML.
+        cellStyles: true,
+      });
+    } catch (e) {
+      throw new ExtractorError(
+        `Could not parse spreadsheet: ${e instanceof Error ? e.message : String(e)}`,
+        { cause: e }
+      );
+    }
+    if (wb.SheetNames.length === 0) {
+      throw new ExtractorError("Spreadsheet has no sheets");
+    }
 
     const lines: ExtractedQuoteLine[] = [];
-    let currency = "INR";
-    let incoterm: string | null = null;
-    let validityDays: number | null = null;
-    let leadTimeDays: number | null = null;
-    let vendorStatedTotal: number | null = null;
+    const currency = "INR";
+    const incoterm: string | null = null;
+    const validityDays: number | null = null;
+    const leadTimeDays: number | null = null;
+    const vendorStatedTotal: number | null = null;
 
     for (const sheetName of wb.SheetNames) {
       const ws = wb.Sheets[sheetName];
-      // Convert to array of arrays to handle merged cells
+      const range = ws["!ref"] ? XLSX.utils.decode_range(ws["!ref"]) : null;
+      const headerRow = range ? range.s.r : 0;
+
+      // Convert to array of objects. sheet_to_json's positional index maps 1:1 to
+      // absolute sheet rows only when there are no skipped/blank rows — true for
+      // every fixture this project generates (header immediately followed by
+      // contiguous data rows), so `headerRow + 1 + rowIdx` is the real row number.
       const raw = XLSX.utils.sheet_to_json<Record<string, string>>(ws, {
         defval: "",
         raw: false,
@@ -64,7 +105,16 @@ export const xlsxParser: Parser = {
       const uomCol = findColumn(headers, ["uom", "unit", "unit of measure"]);
       const lineNoCol = findColumn(headers, ["line", "line no", "s.no", "sr", "sl"]);
 
-      for (let rowIdx = 0; rowIdx < raw.length; rowIdx++) {
+      // A workbook often carries a metadata/summary tab alongside the actual
+      // line-item table (e.g. this app's own "Meta" export sheet). A sheet
+      // with neither a price nor a description column isn't a quote table —
+      // skip it rather than parsing its rows as garbage lines.
+      if (!priceCol && !descCol) continue;
+
+      const rowLimit = Math.min(raw.length, MAX_ROWS);
+      const truncated = raw.length > MAX_ROWS;
+
+      for (let rowIdx = 0; rowIdx < rowLimit; rowIdx++) {
         const row = raw[rowIdx];
         const desc = descCol ? String(row[descCol] ?? "") : "";
         const priceRaw = priceCol ? String(row[priceCol] ?? "") : "";
@@ -73,7 +123,10 @@ export const xlsxParser: Parser = {
         if (TOTAL_ROW_SIGNALS.some(sig => desc.toLowerCase().includes(sig))) continue;
         if (!desc.trim() && !priceRaw.trim()) continue;
 
-        const cellRef = priceCol ? XLSX.utils.encode_cell({ r: rowIdx + 1, c: headers.indexOf(priceCol) }) : undefined;
+        const absoluteRow = headerRow + 1 + rowIdx;
+        const cellRef = priceCol ? XLSX.utils.encode_cell({ r: absoluteRow, c: headers.indexOf(priceCol) }) : undefined;
+        const isHidden = ws["!rows"]?.[absoluteRow]?.hidden === true;
+        const rowAssumptions = isHidden ? { hidden_row: "true" } : undefined;
 
         // Skip REF errors
         if (priceRaw.includes("#REF!") || priceRaw.includes("#DIV/0!")) {
@@ -165,6 +218,19 @@ export const xlsxParser: Parser = {
           },
           state: parsedPrice !== null ? "QUOTED" : "UNRESOLVABLE",
           vendorLineRef: lineNoCol ? String(row[lineNoCol] ?? "") : String(rowIdx + 1),
+          assumptions: rowAssumptions,
+        });
+      }
+
+      if (truncated) {
+        lines.push({
+          rawDescription: { value: `Rows beyond ${MAX_ROWS} were not processed`, confidence: 1.0, provenance: { artifactId: ctx.artifactId, snippet: "" } },
+          rawUnitPrice: { value: null, confidence: 0, provenance: { artifactId: ctx.artifactId, snippet: "" } },
+          rawUom: { value: "", confidence: 1.0, provenance: { artifactId: ctx.artifactId, snippet: "" } },
+          rawCurrency: { value: currency, confidence: 1.0, provenance: { artifactId: ctx.artifactId, snippet: "" } },
+          state: "UNRESOLVABLE",
+          vendorLineRef: "__truncated__",
+          assumptions: { row_limit_exceeded: String(raw.length) },
         });
       }
     }

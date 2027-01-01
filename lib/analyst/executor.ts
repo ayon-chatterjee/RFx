@@ -51,12 +51,14 @@ async function coverageSummary(eventId: string) {
   const rows = vendors.map(v => {
     const q = quotes.find(q => q.vendorId === v.id);
     const quotedLines = q?.lines.filter(l => l.state === "QUOTED").length ?? 0;
+    const pctNum = Math.round((quotedLines / rfxLines.length) * 100);
     return {
       vendor: v.name,
       country: v.country,
       quoted: quotedLines,
       total: rfxLines.length,
-      pct: `${Math.round((quotedLines / rfxLines.length) * 100)}%`,
+      pct: `${pctNum}%`,
+      pctNum, // raw value for charting — the LLM never sees or computes this
     };
   });
 
@@ -94,6 +96,7 @@ async function cheapestPerLine(eventId: string, vendorId?: string) {
       description: line.description,
       cheapestVendor: best?.vendorName ?? "No quotes",
       costPerUnit: best?.normalizedLandedCost != null ? `₹${fmt(best.normalizedLandedCost, 2)}` : "—",
+      costPerUnitNum: best?.normalizedLandedCost ?? null, // raw value for charting
       quoteCount: candidates.length,
     };
   });
@@ -121,6 +124,7 @@ async function vendorComparison(eventId: string, rfxLineId?: string) {
         incoterm: q.incoterm,
         quotedLines: quoted.length,
         totalLandedInr: `₹${fmt(totalCost, 0)}`,
+        totalLandedInrNum: totalCost, // raw value for charting
         avgConfidence: `${Math.round(avgConf * 100)}%`,
       };
     })

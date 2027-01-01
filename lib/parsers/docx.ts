@@ -1,10 +1,9 @@
 import type { Parser, ParserContext } from "./registry";
 import type { ExtractedQuote, ExtractedQuoteLine } from "@/lib/extract/schemas";
 import { parseLocaleNumber, numericConfidence } from "@/lib/extract/confidence";
-import Anthropic from "@anthropic-ai/sdk";
+import { llmJsonWithFallback } from "@/lib/llm/parseJson";
 
 const PARSER_VERSION = "docx-v1";
-const MODEL = process.env.MODEL_SMART ?? "claude-sonnet-4-6";
 
 export const docxParser: Parser = {
   id: "docx",
@@ -37,11 +36,9 @@ export const docxParser: Parser = {
 };
 
 async function extractFromText(ctx: ParserContext, text: string): Promise<ExtractedQuote> {
-  const client = new Anthropic();
+  const systemPrompt = `You are extracting a vendor price quote from a Word document. Always respond with a single JSON object and nothing else — no prose, no markdown fences.`;
 
-  const prompt = `You are extracting a vendor price quote from a Word document.
-
-Return JSON:
+  const prompt = `Return JSON:
 {
   "currency": string,
   "incoterm": string | null,
@@ -75,13 +72,12 @@ Rules:
 DOCUMENT TEXT:
 ${text.slice(0, 10000)}`;
 
-  const resp = await client.messages.create({
-    model: MODEL,
-    max_tokens: 4096,
-    messages: [{ role: "user", content: prompt }],
+  const { data: raw } = await llmJsonWithFallback<Record<string, unknown>>({
+    systemPrompt,
+    userContent: prompt,
+    eventId: ctx.eventId,
   });
 
-  const raw = JSON.parse(extractJsonBlock(resp.content[0].type === "text" ? resp.content[0].text : "{}"));
   return buildFromRaw(ctx, raw, PARSER_VERSION);
 }
 
@@ -206,11 +202,6 @@ function buildFromRaw(ctx: ParserContext, raw: Record<string, unknown>, parserVe
     parserVersion: parserVer,
     extractedAt: new Date().toISOString(),
   };
-}
-
-function extractJsonBlock(text: string): string {
-  const m = text.match(/```json\n?([\s\S]*?)\n?```/) ?? text.match(/(\{[\s\S]*\})/);
-  return m ? m[1] : "{}";
 }
 
 function extractPriceFromProse(text: string): string {

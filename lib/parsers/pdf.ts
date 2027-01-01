@@ -1,10 +1,14 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import type { Parser, ParserContext } from "./registry";
 import type { ExtractedQuote, ExtractedQuoteLine } from "@/lib/extract/schemas";
 import { parseLocaleNumber, numericConfidence } from "@/lib/extract/confidence";
-import Anthropic from "@anthropic-ai/sdk";
+import { llmJsonWithFallback, imageContentPart } from "@/lib/llm/parseJson";
+import { ExtractorError } from "@/lib/errors";
 
 const PARSER_VERSION = "pdf-v1";
-const MODEL = process.env.MODEL_SMART ?? "claude-sonnet-4-6";
+const execFileAsync = promisify(execFile);
+const MAX_VISION_PAGES = 4;
 
 export const pdfParser: Parser = {
   id: "pdf",
@@ -17,32 +21,82 @@ export const pdfParser: Parser = {
   async parse(ctx: ParserContext): Promise<ExtractedQuote> {
     const content = typeof ctx.content === "string" ? ctx.content : ctx.content.toString("utf8");
 
-    // Fixture mode
+    // Fixture mode — isolated parser unit tests only, never used by the demo/ingestion path.
     if (content.startsWith("{")) {
       return parseFixture(ctx, JSON.parse(content));
     }
 
-    // Real PDF: try text layer first via pdf-parse
-    try {
-      // Dynamic import to avoid issues in edge runtimes
-      const pdfParse = (await import("pdf-parse")).default;
-      const data = await pdfParse(ctx.content as Buffer);
-      if (data.text.trim().length > 100) {
-        return extractFromText(ctx, data.text, data.numpages);
-      }
-    } catch {
-      // Fall through to vision
+    if (!Buffer.isBuffer(ctx.content)) {
+      throw new ExtractorError("PDF content must be a Buffer for real parsing");
+    }
+    if (ctx.content.length === 0) {
+      throw new ExtractorError("Empty PDF file (0 bytes)");
     }
 
-    // Fall back to Claude vision
+    // Real PDF: try text layer first via pdf-parse (v2 API — class-based, not a default function).
+    // This try/catch covers ONLY text-layer detection — an LLM failure inside
+    // extractFromText() must propagate directly, not be silently reinterpreted
+    // as "no text layer, fall back to vision" (which would mask the real error
+    // behind an unrelated one).
+    let textLayer: { text: string; pages: number } | null = null;
+    try {
+      const { PDFParse } = await import("pdf-parse");
+      const parser = new PDFParse({ data: ctx.content });
+      try {
+        const data = await parser.getText();
+        if (data.text.trim().length > 100) {
+          textLayer = { text: data.text, pages: data.total };
+        }
+      } finally {
+        await parser.destroy();
+      }
+    } catch (e) {
+      // pdf-parse throws on encrypted/corrupt/truncated PDFs — fall through to vision,
+      // which will itself raise a clear ExtractorError if it also can't proceed.
+      if (isTerminalPdfError(e)) {
+        throw new ExtractorError(`PDF could not be read: ${errMessage(e)}`, { cause: e });
+      }
+    }
+
+    if (textLayer) {
+      return extractFromText(ctx, textLayer.text, textLayer.pages);
+    }
+
     return extractViaVision(ctx);
   },
 };
 
-async function extractFromText(ctx: ParserContext, text: string, pages: number): Promise<ExtractedQuote> {
-  const client = new Anthropic();
+function errMessage(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
 
-  const prompt = `You are extracting a vendor price quote from PDF text. The PDF has ${pages} pages.
+function isTerminalPdfError(e: unknown): boolean {
+  const msg = errMessage(e).toLowerCase();
+  return msg.includes("encrypt") || msg.includes("password");
+}
+
+let rasterizerAvailable: boolean | null = null;
+
+/** pdf2pic (v3) shells out to GraphicsMagick or ImageMagick, not poppler. Detect once. */
+async function checkRasterizerAvailable(): Promise<boolean> {
+  if (rasterizerAvailable !== null) return rasterizerAvailable;
+  for (const bin of ["gm", "magick", "convert"]) {
+    try {
+      await execFileAsync(bin, ["-version"]);
+      rasterizerAvailable = true;
+      return true;
+    } catch {
+      // try next
+    }
+  }
+  rasterizerAvailable = false;
+  return false;
+}
+
+async function extractFromText(ctx: ParserContext, text: string, pages: number): Promise<ExtractedQuote> {
+  const systemPrompt = `You are extracting a vendor price quote from PDF text. Always respond with a single JSON object and nothing else — no prose, no markdown fences.`;
+
+  const prompt = `The PDF has ${pages} pages.
 
 Return a JSON object matching this exact schema (all string/number values):
 {
@@ -53,6 +107,7 @@ Return a JSON object matching this exact schema (all string/number values):
   "vendor_stated_total": number | null,
   "lines": [
     {
+      "line_no": string,  // the RFx line number this entry corresponds to, e.g. "1", "12" — look for "Line N:" style prefixes in the source text
       "description": string,
       "unit_price": number | null,
       "uom": string,
@@ -93,43 +148,67 @@ CRITICAL:
 PDF TEXT:
 ${text.slice(0, 12000)}`;
 
-  const resp = await client.messages.create({
-    model: MODEL,
-    max_tokens: 4096,
-    messages: [{ role: "user", content: prompt }],
+  const { data: raw } = await llmJsonWithFallback<Record<string, unknown>>({
+    systemPrompt,
+    userContent: prompt,
+    eventId: ctx.eventId,
   });
 
-  const raw = JSON.parse(extractJsonBlock(resp.content[0].type === "text" ? resp.content[0].text : "{}"));
   return buildExtractedQuote(ctx, raw, PARSER_VERSION);
 }
 
 async function extractViaVision(ctx: ParserContext): Promise<ExtractedQuote> {
-  const client = new Anthropic();
-  const base64 = (ctx.content as Buffer).toString("base64");
+  if (process.env.PDF_VISION_ENABLED === "false") {
+    throw new ExtractorError("PDF has no usable text layer and PDF_VISION_ENABLED=false — cannot extract");
+  }
+  if (!(await checkRasterizerAvailable())) {
+    throw new ExtractorError(
+      "PDF has no usable text layer and no PDF rasteriser (GraphicsMagick/ImageMagick) is installed — install one (e.g. `brew install graphicsmagick ghostscript`) to enable the vision fallback"
+    );
+  }
 
-  const resp = await client.messages.create({
-    model: MODEL,
-    max_tokens: 4096,
-    messages: [{
-      role: "user",
-      content: [
-        {
-          type: "image",
-          source: { type: "base64", media_type: "application/pdf", data: base64 },
-        },
-        {
-          type: "text",
-          text: `Extract the vendor price quote from this PDF. Return JSON with the same schema as described for PDF text extraction. If any region is illegible, set state to ILLEGIBLE and set unit_price to null — do not guess.`,
-        },
-      ],
-    }],
+  const { fromBuffer } = await import("pdf2pic");
+  const converter = fromBuffer(ctx.content as Buffer, {
+    density: 150,
+    format: "png",
+    width: 1200,
+    height: 1600,
   });
 
-  const raw = JSON.parse(extractJsonBlock(resp.content[0].type === "text" ? resp.content[0].text : "{}"));
+  let pages: Array<{ base64?: string }>;
+  try {
+    pages = await converter.bulk(-1, { responseType: "base64" });
+  } catch (e) {
+    throw new ExtractorError(`PDF rasterisation failed: ${errMessage(e)}`, { cause: e });
+  }
+  pages = pages.slice(0, MAX_VISION_PAGES);
+  if (pages.length === 0) {
+    throw new ExtractorError("PDF rasterisation produced no pages");
+  }
+
+  const imageParts = pages
+    .filter((p): p is { base64: string } => typeof p.base64 === "string")
+    .map(p => imageContentPart(p.base64, "image/png"));
+
+  const systemPrompt = `You are extracting a vendor price quote from scanned PDF page images. Always respond with a single JSON object and nothing else.`;
+
+  const { data: raw } = await llmJsonWithFallback<Record<string, unknown>>({
+    useVisionModel: true,
+    systemPrompt,
+    userContent: [
+      ...imageParts,
+      {
+        type: "text",
+        text: `Extract the vendor price quote from these ${imageParts.length} PDF page image(s). Return JSON with the same schema as PDF text extraction (currency, incoterm, validity_days, lead_time_days, vendor_stated_total, lines[], discounts[], charges[]). If any region is illegible, set state to ILLEGIBLE and unit_price to null — do not guess.`,
+      },
+    ],
+    eventId: ctx.eventId,
+  });
+
   return buildExtractedQuote(ctx, raw, PARSER_VERSION + "-vision");
 }
 
-// Parse our JSON fixture format
+// Parse our JSON fixture format — isolated parser unit tests only.
 function parseFixture(ctx: ParserContext, fixture: Record<string, unknown>): ExtractedQuote {
   if (fixture.type !== "PDF_FIXTURE") throw new Error("Not a PDF fixture");
 
@@ -137,12 +216,8 @@ function parseFixture(ctx: ParserContext, fixture: Record<string, unknown>): Ext
   const footnotes = fixture.footnotes as Array<{ page: number; text: string; bbox: Record<string, number> }>;
   const notQuotedLines = new Set<number>((fixture.notQuoted as number[]) ?? []);
 
-  // Build set of quoted line numbers
-  const quotedLineNos = new Set(textRows.map(r => Number(r["Line No"])));
-
   const lines: ExtractedQuoteLine[] = [];
 
-  // Add quoted lines
   for (const row of textRows) {
     const lineNo = Number(row["Line No"]);
     const desc = String(row["Description"] ?? "");
@@ -162,7 +237,6 @@ function parseFixture(ctx: ParserContext, fixture: Record<string, unknown>): Ext
     });
   }
 
-  // Add not-quoted lines
   for (const lineNo of notQuotedLines) {
     lines.push({
       rawDescription: { value: `Line ${lineNo} (not quoted)`, confidence: 1.0, provenance: { artifactId: ctx.artifactId, snippet: "" } },
@@ -174,7 +248,6 @@ function parseFixture(ctx: ParserContext, fixture: Record<string, unknown>): Ext
     });
   }
 
-  // Build discounts from footnotes
   const discounts = footnotes.map(fn => ({
     type: "PERCENTAGE" as const,
     value: {
@@ -264,11 +337,6 @@ function buildExtractedQuote(ctx: ParserContext, raw: Record<string, unknown>, p
     parserVersion: parserVer,
     extractedAt: new Date().toISOString(),
   };
-}
-
-function extractJsonBlock(text: string): string {
-  const m = text.match(/```json\n?([\s\S]*?)\n?```/) ?? text.match(/(\{[\s\S]*\})/);
-  return m ? m[1] : "{}";
 }
 
 function extractPercentage(text: string): number | null {

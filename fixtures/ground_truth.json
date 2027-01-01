@@ -7,7 +7,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 208.37666666666667
+      "landed_inr": 41.74333333333333
     },
     {
       "rfxLineNo": 2,
@@ -16,7 +16,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 203.52666666666664
+      "landed_inr": 36.943333333333335
     },
     {
       "rfxLineNo": 3,
@@ -25,7 +25,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 671.0666666666666
+      "landed_inr": 504.7333333333333
     },
     {
       "rfxLineNo": 4,
@@ -34,7 +34,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 341.26666666666665
+      "landed_inr": 174.80833333333334
     },
     {
       "rfxLineNo": 5,
@@ -43,7 +43,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 258.81666666666666
+      "landed_inr": 92.70555555555555
     },
     {
       "rfxLineNo": 6,
@@ -52,7 +52,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 273.3666666666667
+      "landed_inr": 107.11666666666667
     },
     {
       "rfxLineNo": 7,
@@ -61,7 +61,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 174.91166666666666
+      "landed_inr": 8.261666666666667
     },
     {
       "rfxLineNo": 8,
@@ -70,7 +70,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 180.24666666666667
+      "landed_inr": 13.635555555555555
     },
     {
       "rfxLineNo": 9,
@@ -79,7 +79,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 207.40666666666667
+      "landed_inr": 40.82333333333334
     },
     {
       "rfxLineNo": 10,
@@ -88,7 +88,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 188.00666666666666
+      "landed_inr": 21.45111111111111
     },
     {
       "rfxLineNo": 11,
@@ -97,7 +97,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 632.2666666666667
+      "landed_inr": 467.26666666666665
     },
     {
       "rfxLineNo": 12,
@@ -106,7 +106,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 166.84126666666666
+      "landed_inr": 0.1829333333333333
     },
     {
       "rfxLineNo": 13,
@@ -115,7 +115,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 370.3666666666667
+      "landed_inr": 204.53333333333333
     },
     {
       "rfxLineNo": 14,
@@ -124,7 +124,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 307.31666666666666
+      "landed_inr": 141.76111111111112
     },
     {
       "rfxLineNo": 15,
@@ -133,7 +133,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 249.11666666666667
+      "landed_inr": 83.28333333333333
     },
     {
       "rfxLineNo": 16,
@@ -142,7 +142,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 166.78306666666666
+      "landed_inr": 0.11973333333333332
     },
     {
       "rfxLineNo": 17,
@@ -151,7 +151,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 193.82666666666665
+      "landed_inr": 27.326666666666668
     },
     {
       "rfxLineNo": 18,
@@ -160,7 +160,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 167.53966666666665
+      "landed_inr": 0.8785555555555555
     },
     {
       "rfxLineNo": 19,
@@ -169,7 +169,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 991.1666666666666
+      "landed_inr": 826.1666666666666
     },
     {
       "rfxLineNo": 20,
@@ -178,7 +178,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 172.68066666666667
+      "landed_inr": 6.0473333333333334
     },
     {
       "rfxLineNo": 21,
@@ -187,7 +187,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 236.50666666666666
+      "landed_inr": 70.17333333333333
     },
     {
       "rfxLineNo": 22,
@@ -196,7 +196,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 203.52666666666664
+      "landed_inr": 36.943333333333335
     },
     {
       "rfxLineNo": 23,
@@ -205,7 +205,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 184.12666666666667
+      "landed_inr": 17.793333333333333
     },
     {
       "rfxLineNo": 24,
@@ -214,7 +214,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 166.88006666666666
+      "landed_inr": 0.23006666666666667
     },
     {
       "rfxLineNo": 25,
@@ -223,7 +223,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 197.70666666666665
+      "landed_inr": 31.12333333333333
     },
     {
       "rfxLineNo": 26,
@@ -232,7 +232,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 169.38266666666667
+      "landed_inr": 2.749333333333333
     },
     {
       "rfxLineNo": 27,
@@ -241,7 +241,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 258.81666666666666
+      "landed_inr": 92.31666666666666
     },
     {
       "rfxLineNo": 28,
@@ -250,7 +250,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 213.22666666666666
+      "landed_inr": 47.11555555555556
     },
     {
       "rfxLineNo": 29,
@@ -259,7 +259,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 168.70366666666666
+      "landed_inr": 2.070333333333333
     },
     {
       "rfxLineNo": 30,
@@ -268,7 +268,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 166.74426666666665
+      "landed_inr": 0.09426666666666667
     },
     {
       "rfxLineNo": 1,
@@ -277,7 +277,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 201.87428571428572
+      "landed_inr": 41.192142857142855
     },
     {
       "rfxLineNo": 2,
@@ -286,7 +286,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 195.01428571428573
+      "landed_inr": 34.38035714285714
     },
     {
       "rfxLineNo": 3,
@@ -295,7 +295,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 645.8142857142857
+      "landed_inr": 485.4214285714285
     },
     {
       "rfxLineNo": 4,
@@ -304,7 +304,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 332.2142857142857
+      "landed_inr": 171.70089285714286
     },
     {
       "rfxLineNo": 5,
@@ -322,7 +322,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 263.6142857142857
+      "landed_inr": 103.3017857142857
     },
     {
       "rfxLineNo": 7,
@@ -331,7 +331,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 168.75028571428572
+      "landed_inr": 8.052071428571429
     },
     {
       "rfxLineNo": 8,
@@ -340,7 +340,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 173.9442857142857
+      "landed_inr": 13.28357142857143
     },
     {
       "rfxLineNo": 9,
@@ -358,7 +358,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 181.2942857142857
+      "landed_inr": 20.687142857142856
     },
     {
       "rfxLineNo": 11,
@@ -367,7 +367,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 620.7142857142858
+      "landed_inr": 461.60714285714283
     },
     {
       "rfxLineNo": 12,
@@ -376,7 +376,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 160.8842857142857
+      "landed_inr": 0.1780357142857143
     },
     {
       "rfxLineNo": 13,
@@ -385,7 +385,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 365.7142857142857
+      "landed_inr": 205.80357142857142
     },
     {
       "rfxLineNo": 14,
@@ -403,7 +403,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 242.71428571428572
+      "landed_inr": 82.80357142857143
     },
     {
       "rfxLineNo": 16,
@@ -412,7 +412,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 160.82428571428574
+      "landed_inr": 0.11321428571428571
     },
     {
       "rfxLineNo": 17,
@@ -421,7 +421,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 186.71428571428572
+      "landed_inr": 26.160714285714285
     },
     {
       "rfxLineNo": 18,
@@ -430,16 +430,16 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 161.56428571428572
+      "landed_inr": 0.8553571428571428
     },
     {
       "rfxLineNo": 19,
       "vendorId": "v2",
-      "rawPrice": null,
+      "rawPrice": 27,
       "rawCurrency": "INR",
       "incoterm": "EXW",
-      "state": "NOT_QUOTED",
-      "landed_inr": null
+      "state": "QUOTED",
+      "landed_inr": 28.607142857142858
     },
     {
       "rfxLineNo": 20,
@@ -448,7 +448,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 166.51428571428573
+      "landed_inr": 5.832142857142857
     },
     {
       "rfxLineNo": 21,
@@ -457,7 +457,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 228.71428571428572
+      "landed_inr": 68.32142857142857
     },
     {
       "rfxLineNo": 22,
@@ -466,7 +466,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 196.71428571428572
+      "landed_inr": 36.080357142857146
     },
     {
       "rfxLineNo": 23,
@@ -475,7 +475,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 177.71428571428572
+      "landed_inr": 17.321428571428573
     },
     {
       "rfxLineNo": 24,
@@ -484,7 +484,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 160.92428571428573
+      "landed_inr": 0.22607142857142856
     },
     {
       "rfxLineNo": 25,
@@ -493,7 +493,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 190.71428571428572
+      "landed_inr": 30.080357142857142
     },
     {
       "rfxLineNo": 26,
@@ -502,7 +502,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 163.31428571428572
+      "landed_inr": 2.632142857142857
     },
     {
       "rfxLineNo": 27,
@@ -511,7 +511,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 252.71428571428572
+      "landed_inr": 92.16071428571429
     },
     {
       "rfxLineNo": 28,
@@ -520,7 +520,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 205.71428571428572
+      "landed_inr": 45.535714285714285
     },
     {
       "rfxLineNo": 29,
@@ -529,7 +529,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 162.71428571428572
+      "landed_inr": 2.032142857142857
     },
     {
       "rfxLineNo": 30,
@@ -538,7 +538,7 @@
       "rawCurrency": "INR",
       "incoterm": "EXW",
       "state": "QUOTED",
-      "landed_inr": 160.78428571428572
+      "landed_inr": 0.08607142857142858
     },
     {
       "rfxLineNo": 1,
@@ -813,332 +813,332 @@
     {
       "rfxLineNo": 1,
       "vendorId": "v4",
-      "rawPrice": 3.8,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.52,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 56.015935999999996,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 46.1565376,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 2,
       "vendorId": "v4",
-      "rawPrice": 3.1,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.43,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 47.465632,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 38.1711184,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 3,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 4,
       "vendorId": "v4",
-      "rawPrice": 14.5,
-      "rawCurrency": "CNY",
+      "rawPrice": 2,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "ILLEGIBLE",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 5,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 6,
       "vendorId": "v4",
-      "rawPrice": 8.5,
-      "rawCurrency": "CNY",
+      "rawPrice": 1.17,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 113.42511999999999,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 103.8718896,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 7,
       "vendorId": "v4",
-      "rawPrice": 0.72,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.1,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 18.3945984,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 8.876848,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 8,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 9,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 10,
       "vendorId": "v4",
-      "rawPrice": 1.8,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.25,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 31.586496,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 22.19612,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 11,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 12,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 13,
       "vendorId": "v4",
-      "rawPrice": 17.5,
-      "rawCurrency": "CNY",
+      "rawPrice": 2.41,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 223.3576,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 213.95690080000003,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 14,
       "vendorId": "v4",
-      "rawPrice": 11.8,
-      "rawCurrency": "CNY",
+      "rawPrice": 1.62,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 153.73369600000004,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 143.8533856,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 15,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 16,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 17,
       "vendorId": "v4",
-      "rawPrice": 2.4,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.33,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 38.915328,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 29.300030399999997,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 18,
       "vendorId": "v4",
-      "rawPrice": 0.075,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.01,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 10.516103999999999,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 0.8879088,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 19,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 20,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 21,
       "vendorId": "v4",
-      "rawPrice": 5.9,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.81,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 81.66684800000002,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 71.9138928,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 22,
       "vendorId": "v4",
-      "rawPrice": 3.1,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.43,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 47.465632,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 38.1711184,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 23,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 24,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 25,
       "vendorId": "v4",
-      "rawPrice": 2.6,
-      "rawCurrency": "CNY",
+      "rawPrice": 0.36,
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "QUOTED",
-      "landed_inr": 41.358272,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "landed_inr": 31.957996799999997,
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 26,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 27,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 28,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 29,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 30,
       "vendorId": "v4",
       "rawPrice": null,
-      "rawCurrency": "CNY",
+      "rawCurrency": "USD",
       "incoterm": "FOB",
       "state": "NOT_QUOTED",
       "landed_inr": null,
-      "fxRate": 11.48,
-      "fxRateCurrency": "CNY"
+      "fxRate": 83.42,
+      "fxRateCurrency": "USD"
     },
     {
       "rfxLineNo": 1,
@@ -1220,7 +1220,7 @@
     {
       "rfxLineNo": 8,
       "vendorId": "v5",
-      "rawPrice": 0.18,
+      "rawPrice": 9,
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
@@ -1231,7 +1231,7 @@
     {
       "rfxLineNo": 9,
       "vendorId": "v5",
-      "rawPrice": 0.52,
+      "rawPrice": 52,
       "rawCurrency": "EUR",
       "incoterm": "CIF",
       "state": "QUOTED",
@@ -1418,10 +1418,10 @@
     {
       "rfxLineNo": 26,
       "vendorId": "v5",
-      "rawPrice": null,
+      "rawPrice": 1.15,
       "rawCurrency": "EUR",
       "incoterm": "CIF",
-      "state": "NOT_QUOTED",
+      "state": "UNRESOLVABLE",
       "landed_inr": null,
       "fxRate": 90.35,
       "fxRateCurrency": "EUR"
@@ -1473,7 +1473,8 @@
   ],
   "fxRates": {
     "CNY_INR": 11.48,
-    "EUR_INR": 90.35
+    "EUR_INR": 90.35,
+    "USD_INR": 83.42
   },
   "meta": {
     "v1": {
@@ -1499,7 +1500,7 @@
     },
     "v4": {
       "country": "CN",
-      "currency": "CNY",
+      "currency": "USD",
       "incoterm": "FOB",
       "freight": 8.571428571428571,
       "discountRate": 0.05

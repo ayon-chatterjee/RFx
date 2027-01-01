@@ -1,6 +1,6 @@
 import type { Guardrail, GuardrailContext, GuardrailResult } from "./registry";
 
-interface PriceCheck {
+export interface PriceCheck {
   lineNo: number;
   vendorId: string;
   price: number;

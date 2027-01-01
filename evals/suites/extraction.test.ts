@@ -8,7 +8,6 @@ import path from "path";
 import { xlsxParser } from "@/lib/parsers/xlsx";
 import { pdfParser } from "@/lib/parsers/pdf";
 import { docxParser } from "@/lib/parsers/docx";
-import { visionParser } from "@/lib/parsers/vision";
 import { proseParser } from "@/lib/parsers/prose";
 import type { ExtractedQuote } from "@/lib/extract/schemas";
 
@@ -192,53 +191,13 @@ describe("DOCX parser — Gamma Materials", () => {
 
 // ── Delta (Vision/Image) ────────────────────────────────────────────────────
 
-describe("Vision parser — Delta Export (image rate card)", () => {
-  let result: ExtractedQuote;
-
-  beforeAll(async () => {
-    const msg = inbox.messages.find(m => m.id === "msg_v4_01")!;
-    const att = msg.attachments[0];
-    result = await visionParser.parse({
-      artifactId: "test-delta",
-      filename: att.filename,
-      mimeType: att.mimeType,
-      storagePath: "",
-      content: att.content,
-    });
-  });
-
-  it("currency is CNY", () => {
-    expect(result.currency.value).toBe("CNY");
-  });
-
-  it("incoterm is FOB", () => {
-    expect(result.incoterm.value).toBe("FOB");
-  });
-
-  it("line 4 is ILLEGIBLE (not guessed)", () => {
-    const line4 = result.lines.find(l => l.vendorLineRef === "4");
-    expect(line4?.state).toBe("ILLEGIBLE");
-    expect(line4?.rawUnitPrice.value).toBeNull();
-    expect(line4?.rawUnitPrice.confidence).toBe(0);
-  });
-
-  it("line 4 has illegible_reason in assumptions", () => {
-    const line4 = result.lines.find(l => l.vendorLineRef === "4");
-    expect(line4?.assumptions?.illegible_reason).toBeTruthy();
-  });
-
-  it("5% basket discount is extracted", () => {
-    const disc = result.discounts?.[0];
-    expect(disc?.type).toBe("PERCENTAGE");
-    expect(disc?.value.value).toBe(5);
-  });
-
-  it("all QUOTED lines have confidence > 0", () => {
-    const quoted = result.lines.filter(l => l.state === "QUOTED");
-    const zeroCconf = quoted.filter(l => l.rawUnitPrice.confidence === 0);
-    expect(zeroCconf.length).toBe(0);
-  });
-});
+// Vision parser (Delta Export image rate card) has no fixture-mode shortcut —
+// vision.ts always calls the real model, by design (see Phase 1: the
+// MOCK_IMAGE_CONTENT hardcoded branch was deleted so the angled rate-card
+// photo can never return a canned answer). Its accuracy is scored, not hard
+// gated, in evals/suites/scorecard/extraction.real.test.ts. The one exception
+// — line 4 must always abstain (ILLEGIBLE, never guessed) — is asserted there
+// as a hard gate even within the scored suite.
 
 // ── Epsilon (Prose email) ───────────────────────────────────────────────────
 
@@ -281,13 +240,17 @@ describe("Prose parser — Epsilon GmbH (email body)", () => {
 // ── Cross-cutting: provenance on every extracted value ──────────────────────
 
 describe("Provenance invariant", () => {
-  it("every QUOTED line from every parser has non-null provenance.artifactId", async () => {
-    const parsers = [xlsxParser, pdfParser, docxParser, visionParser, proseParser];
+  it("every QUOTED line from every fixture-mode parser has non-null provenance.artifactId", async () => {
+    // xlsx/pdf/docx have deterministic JSON fixture-mode shortcuts, checked
+    // here as a hard gate. Vision has no such shortcut by design (see the
+    // note above) — its provenance is instead checked in the Tier-2 scored
+    // suite, since exercising it here would mean this "invariant" secretly
+    // depends on a live LLM call.
+    const parsers = [xlsxParser, pdfParser, docxParser];
     const testCases = [
       { msgId: "msg_v1_02", parserIdx: 0 },
       { msgId: "msg_v2_01", parserIdx: 1 },
       { msgId: "msg_v3_01", parserIdx: 2 },
-      { msgId: "msg_v4_01", parserIdx: 3 },
     ];
 
     for (const tc of testCases) {

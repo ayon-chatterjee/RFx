@@ -6,7 +6,6 @@
  */
 
 import { PrismaClient, type RfxLine, type QuoteLine } from "@prisma/client";
-import { createHash } from "crypto";
 
 const db = new PrismaClient();
 const CONFIDENCE_THRESHOLD = 0.70;

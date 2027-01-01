@@ -6,10 +6,11 @@ import { log } from "@/lib/audit/log";
 import type { AwardStrategy, QuoteLineData } from "@/lib/award/scenarios";
 
 export async function POST(req: NextRequest) {
-  const { eventId, strategy, overrideReason } = await req.json() as {
+  const { eventId, strategy, overrideReason, eligibleVendorIds } = await req.json() as {
     eventId: string;
     strategy: AwardStrategy;
     overrideReason?: string;
+    eligibleVendorIds?: string[];
   };
 
   const event = await db.rfxEvent.findUnique({ where: { id: eventId } });
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No quoted lines to award" }, { status: 422 });
   }
 
-  const scenarios = computeSavings(runScenarios(inputLines));
+  const scenarios = computeSavings(runScenarios(inputLines, undefined, eligibleVendorIds));
   const chosen = scenarios.find(s => s.strategy === strategy);
   if (!chosen) return NextResponse.json({ error: "Unknown strategy" }, { status: 400 });
 
@@ -88,7 +89,14 @@ export async function POST(req: NextRequest) {
     eventId,
     actor: "buyer",
     action: "award.decision",
-    payload: { strategy, overrideReason, totalLandedInr: chosen.totalLandedInr, allocations: allocations.length },
+    payload: {
+      strategy,
+      overrideReason,
+      totalLandedInr: chosen.totalLandedInr,
+      allocations: allocations.length,
+      questionnaireGated: !!eligibleVendorIds,
+      eligibleVendorIds,
+    },
   });
 
   return NextResponse.json({ ok: true, decisionId: decision.id, rationale, scenarios });

@@ -1,10 +1,9 @@
 import type { Parser, ParserContext } from "./registry";
 import type { ExtractedQuote, ExtractedQuoteLine } from "@/lib/extract/schemas";
 import { parseLocaleNumber, numericConfidence } from "@/lib/extract/confidence";
-import Anthropic from "@anthropic-ai/sdk";
+import { llmJsonWithFallback } from "@/lib/llm/parseJson";
 
 const PARSER_VERSION = "prose-v1";
-const MODEL = process.env.MODEL_SMART ?? "claude-sonnet-4-6";
 
 export const proseParser: Parser = {
   id: "prose",
@@ -40,16 +39,14 @@ export const proseParser: Parser = {
 };
 
 async function extractFromText(ctx: ParserContext, text: string): Promise<ExtractedQuote> {
-  const client = new Anthropic();
-
   // Build context about what we're looking for
   const rfxContext = ctx.rfxLines
     ? `The RFx covers these lines:\n${ctx.rfxLines.map(l => `  Line ${l.lineNo}: ${l.description} (${l.uom})`).join("\n")}`
     : "";
 
-  const prompt = `You are extracting a vendor price quote from a plain-text email or prose document.
+  const systemPrompt = `You are extracting a vendor price quote from a plain-text email or prose document. Always respond with a single JSON object and nothing else — no prose, no markdown fences.`;
 
-${rfxContext}
+  const prompt = `${rfxContext}
 
 Return JSON:
 {
@@ -64,7 +61,7 @@ Return JSON:
       "line_no": string,       // match to RFx line numbers above where possible
       "description": string,
       "unit_price": number | null,
-      "uom": string,
+      "uom": string,           // the unit the vendor actually quoted in (e.g. "100 pieces", "box of 50", "carton") — do NOT silently normalise to the RFx unit
       "currency": string,
       "state": "QUOTED" | "NOT_QUOTED" | "NO_BID",
       "snippet": string        // verbatim source text (max 200 chars)
@@ -81,19 +78,19 @@ Rules:
 - Match every price mention to an RFx line if possible
 - If vendor says "items X, Y, Z are outside our range", mark those as NO_BID
 - Parse "EUR 5.80 per roll" into { unit_price: 5.80, currency: "EUR", uom: "roll" }
+- Parse "EUR 0.52 per 100 pieces" into { unit_price: 0.52, currency: "EUR", uom: "100 pieces" } — report the vendor's actual unit verbatim, never convert or assume a pack size yourself
 - Parse "Lead time: 18 working days" into lead_time_days: 18
 - snippet must be verbatim from the email (not paraphrased)
 
 EMAIL TEXT:
 ${text.slice(0, 8000)}`;
 
-  const resp = await client.messages.create({
-    model: MODEL,
-    max_tokens: 4096,
-    messages: [{ role: "user", content: prompt }],
+  const { data: raw } = await llmJsonWithFallback<Record<string, unknown>>({
+    systemPrompt,
+    userContent: prompt,
+    eventId: ctx.eventId,
   });
 
-  const raw = JSON.parse(extractJsonBlock(resp.content[0].type === "text" ? resp.content[0].text : "{}"));
   return buildFromRaw(ctx, raw);
 }
 
@@ -175,9 +172,4 @@ function buildFromRaw(ctx: ParserContext, raw: Record<string, unknown>): Extract
     parserVersion: PARSER_VERSION,
     extractedAt: new Date().toISOString(),
   };
-}
-
-function extractJsonBlock(text: string): string {
-  const m = text.match(/```json\n?([\s\S]*?)\n?```/) ?? text.match(/(\{[\s\S]*\})/);
-  return m ? m[1] : "{}";
 }
